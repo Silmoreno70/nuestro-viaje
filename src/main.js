@@ -1,0 +1,39 @@
+import '@fontsource/press-start-2p/latin-400.css';
+import './style.css';
+import Phaser from 'phaser';
+import { initControls } from './systems/controls.js';
+import BootScene from './scenes/BootScene.js';
+import TitleScene from './scenes/TitleScene.js';
+import WorldScene from './scenes/WorldScene.js';
+import TazaScene from './scenes/TazaScene.js';
+import PiezasScene from './scenes/PiezasScene.js';
+import ViajeScene from './scenes/ViajeScene.js';
+
+async function start() {
+  // La fuente tiene que estar lista antes de que Phaser dibuje texto.
+  try {
+    await document.fonts.load('8px "Press Start 2P"');
+  } catch {
+    // Si falla, el juego usa la fuente de respaldo.
+  }
+
+  initControls(document.querySelector('.controles'));
+
+  const game = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: 'juego',
+    width: 160, // resolución de una consola portátil de 8 bits: 10 × 9 casillas
+    height: 144,
+    pixelArt: true,
+    roundPixels: true,
+    backgroundColor: '#000000',
+    input: { keyboard: false },
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    scene: [BootScene, TitleScene, WorldScene, TazaScene, PiezasScene, ViajeScene],
+  });
+
+  // Solo en desarrollo: deja el juego a mano en la consola del navegador para depurar.
+  if (import.meta.env.DEV) window.juego = game;
+}
+
+start();

@@ -1,0 +1,189 @@
+{
+  "id": "museo-calendario",
+  "nombre": "Museo del Calendario",
+  "_nota": "Casona antigua: se entra por el portón y el zaguán; a los lados, pasillos y cuartos con la exposición de calendarios; al centro, un patio con fuente y otro con un árbol, llenos de plantas; al fondo, la portada blanca y el jardín donde fue la boda, a la izquierda, la mesa de los novios (para dos) y la mesa larga de los invitados formando una T.",
+  "mapa": [
+    "TTTTTTTTTTTTTTTTTTTTTTTT",
+    "T...hh.................T",
+    "T..NNNN................T",
+    "T*.hEEh...............*T",
+    "T..hEEh................T",
+    "T..hEEh................T",
+    "T..hEEh................T",
+    "T*.hEEh...............*T",
+    "T..hEEh................T",
+    "T*****.....PP.....*****T",
+    "YYYYYYYYYYYbbYYYYYYYYYYY",
+    "YcwkwcYmmmmuummmmYcwkwcY",
+    "YfffffYbbFPPPPFbbYfffffY",
+    "YfxfxfYZbP*PP*PbZYfxfxfY",
+    "YffffffbbP*..*PbbffffffY",
+    "YfxfxfYbbP*..*PbbYfxfxfY",
+    "YfffffYZbMPPPPMbZYfffffY",
+    "YYYYYYYbbbbbbbbbbYYYYYYY",
+    "YkwcwkYbbFbbbbFbbYkwcwkY",
+    "YfffffYbbFPPPPFbbYfffffY",
+    "YfxfxfYZbP*PP*PbZYfxfxfY",
+    "YffffffbbPPPPPPbbffffffY",
+    "YfxfxfYbbPPPPPPbbYfxfxfY",
+    "YfffffYZbP*PP*PbZYfffffY",
+    "YfffffYbbMPPPPMbbYfffffY",
+    "YYYYYYYbbbbbbbbbbYYYYYYY",
+    "YckwcwkwcYbbbbYckwcwkwcY",
+    "YfxffffxfYFbbFYfxffffxfY",
+    "YfffffffffbbbbfffffffffY",
+    "YfxffffxfYbbbbYfxffffxfY",
+    "YYYYYYYYYYYUUYYYYYYYYYYY"
+  ],
+  "inicio": {
+    "x": 11,
+    "y": 29,
+    "dir": "arriba"
+  },
+  "descripciones": {
+    "c": [
+      "Un calendario antiguo. Cada fecha guarda una historia."
+    ],
+    "k": [
+      "Un cuadro de un paisaje con un sol brillante."
+    ],
+    "x": [
+      "Una vitrina con relojes y calendarios de otras épocas."
+    ],
+    "w": [
+      "Las paredes de la casona."
+    ],
+    "m": [
+      "Un muro blanco, recién encalado."
+    ],
+    "Y": [
+      "Los muros gruesos de la casona."
+    ],
+    "M": [
+      "Un arbusto redondo, podado con mucho cuidado, en su maceta de barro."
+    ],
+    "F": [
+      "Una maceta de barro llena de geranios."
+    ],
+    "Z": [
+      "Un helecho enorme. Lleva años en este pasillo."
+    ],
+    "N": [
+      "La mesa de los novios, puesta para dos."
+    ],
+    "E": [
+      "La mesa larga, puesta para todos los invitados."
+    ],
+    "h": [
+      "Una silla esperando a alguien."
+    ],
+    "T": [
+      "Un naranjo. Huele a azahar."
+    ],
+    "*": [
+      "Flores blancas y moradas."
+    ]
+  },
+  "objetos": [
+    {
+      "tipo": "portada",
+      "x": 9,
+      "y": 11,
+      "dialogo": [
+        "La portada blanca con su cruz.",
+        "Del otro lado está el jardín."
+      ]
+    },
+    {
+      "tipo": "arbol",
+      "x": 11,
+      "y": 14,
+      "dialogo": [
+        "Un árbol viejo y frondoso.",
+        "Da sombra a todo el patio."
+      ]
+    },
+    {
+      "tipo": "fuente-patio",
+      "x": 11,
+      "y": 21,
+      "dialogo": [
+        "La fuente del patio, con su borde de talavera.",
+        "Una estatua blanca la cuida desde lo alto."
+      ]
+    },
+    {
+      "tipo": "cipres",
+      "x": 15,
+      "y": 2,
+      "dialogo": [
+        "Un ciprés altísimo, cubierto de hiedra."
+      ]
+    },
+    {
+      "tipo": "cipres",
+      "x": 20,
+      "y": 2,
+      "dialogo": [
+        "Un ciprés altísimo, cubierto de hiedra."
+      ]
+    },
+    {
+      "tipo": "cipres",
+      "x": 15,
+      "y": 6,
+      "dialogo": [
+        "Un ciprés altísimo, cubierto de hiedra."
+      ]
+    },
+    {
+      "tipo": "cipres",
+      "x": 20,
+      "y": 6,
+      "dialogo": [
+        "Un ciprés altísimo, cubierto de hiedra."
+      ]
+    },
+    {
+      "id": "recuerdo-boda",
+      "tipo": "recuerdo",
+      "x": 4,
+      "y": 9,
+      "dialogo": [
+        "Aquí celebramos nuestra boda.",
+        "(Escribe aquí el recuerdo de ese día: quién estuvo, qué se dijo, qué sonó.)"
+      ]
+    },
+    {
+      "tipo": "pieza",
+      "pieza": "cuarto-1",
+      "x": 21,
+      "y": 29,
+      "dialogo": [
+        "En esta vitrina, entre los calendarios antiguos, hay algo que no es del museo..."
+      ]
+    }
+  ],
+  "salidas": [
+    {
+      "x": 11,
+      "y": 30,
+      "a": "jardin-guerrero",
+      "llegada": {
+        "x": 3,
+        "y": 26,
+        "dir": "abajo"
+      }
+    },
+    {
+      "x": 12,
+      "y": 30,
+      "a": "jardin-guerrero",
+      "llegada": {
+        "x": 3,
+        "y": 26,
+        "dir": "abajo"
+      }
+    }
+  ]
+}

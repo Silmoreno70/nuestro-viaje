@@ -1,0 +1,511 @@
+import Phaser from 'phaser';
+import { C } from '../art/palette.js';
+import { LEGEND, SOLID, TILE, tileIndex } from '../art/textures.js';
+import { PLACES } from '../places/index.js';
+import Dialog, { FONT } from '../systems/Dialog.js';
+import { consume, currentDirection, clearPresses } from '../systems/controls.js';
+import { state, saveGame, normDir } from '../systems/state.js';
+import TEXTOS from '../data/textos.json';
+import PIEZAS from '../data/piezas.json';
+import TRANSPORTES from '../data/transportes.json';
+
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
+const STEP_MS = 200;
+const SPRITE_Y = -4; // los personajes se dibujan un poco arriba para que "pisen" su casilla
+
+// Tipos de objeto que se pueden poner en "objetos" de cada lugar.
+// x, y es la casilla de arriba a la izquierda; el dibujo puede ser más alto que w × h.
+const TIPOS = {
+  fuente: { w: 3, h: 3, solido: true, sprite: 'fuente' },
+  fuentecita: { w: 1, h: 1, solido: true, sprite: 'fuentecita' },
+  estatua: { w: 2, h: 2, solido: true, sprite: 'estatua' },
+  portada: { w: 6, h: 1, solido: false, sprite: 'portada' }, // va sobre una fila de muro con el hueco del arco
+  'fuente-patio': { w: 2, h: 2, solido: true, sprite: 'fuente-patio' },
+  mesa: { w: 1, h: 1, solido: true, sprite: 'mesa' },
+  cipres: { w: 1, h: 1, solido: true, sprite: 'cipres' },
+  arbol: { w: 2, h: 2, solido: true, sprite: 'arbol' }, // árbol grande de patio
+  taza: { w: 1, h: 1, solido: true, sprite: 'taza' }, // abre la escena de la taza (ver TazaScene)
+  letrero: { w: 1, h: 1, solido: true, sprite: 'placa' },
+  recuerdo: { w: 1, h: 1, solido: false, sprite: 'brillo' },
+  van: { w: 1, h: 2, solido: true, sprite: 'van-arriba' }, // aparece estacionada cuando su viaje ya se desbloqueó
+  pieza: { w: 1, h: 1, solido: false, sprite: null }, // pieza de la rueda escondida; se encuentra revisando esa casilla
+  nota: { w: 1, h: 1, solido: true, sprite: null },
+};
+
+const hex = (c) => Phaser.Display.Color.HexStringToColor(c).color;
+const viewOf = (dir) => (dir === 'left' || dir === 'right' ? 'side' : dir);
+
+export default class WorldScene extends Phaser.Scene {
+  constructor() {
+    super('World');
+  }
+
+  create() {
+    clearPresses();
+    this.busy = false;
+
+    const place = PLACES[state.lugar];
+    this.place = place;
+    state.piezas ??= [];
+    this.letters = place.mapa.map((row) => [...row]);
+    this.mapW = this.letters[0].length;
+    this.mapH = this.letters.length;
+
+    const data = this.letters.map((row, y) => row.map((ch, x) => tileIndex(this.autoTile(x, y))));
+    const map = this.make.tilemap({ data, tileWidth: TILE, tileHeight: TILE });
+    const tiles = map.addTilesetImage('tiles', 'tiles', TILE, TILE, 0, 0);
+    map.createLayer(0, tiles, 0, 0).setDepth(-1);
+
+    this.objects = (place.objetos ?? []).map((o) => this.createObject(o));
+
+    // Si el mapa cambió y la partida guardada quedó dentro de algo sólido, volver al inicio del lugar.
+    if (this.isBlocked(state.x, state.y) && place.inicio) {
+      Object.assign(state, { x: place.inicio.x, y: place.inicio.y, dir: normDir(place.inicio.dir ?? 'down') });
+    }
+
+    this.player = this.createCharacter('ella', state.x, state.y, state.dir);
+    const spot = this.followerSpot(state.x, state.y, state.dir);
+    this.follower = this.createCharacter('el', spot.x, spot.y, state.dir);
+    this.follower.setVisible(spot.x !== state.x || spot.y !== state.y);
+
+    this.setupCamera();
+    this.dialog = new Dialog(this);
+    this.showBanner(place.nombre);
+    this.showCounters();
+    this.checkUnlocks();
+    this.cameras.main.fadeIn(250, 0, 0, 0);
+  }
+
+  // ---------- Construcción ----------
+
+  setupCamera() {
+    const cam = this.cameras.main;
+    const { width: SW, height: SH } = this.scale;
+    const W = this.mapW * TILE;
+    const H = this.mapH * TILE;
+    const bx = W < SW ? (W - SW) / 2 : 0;
+    const by = H < SH ? (H - SH) / 2 : 0;
+    cam.setBounds(bx, by, Math.max(W, SW), Math.max(H, SH));
+    this.followPlayer();
+  }
+
+  // La cámara sigue a la jugadora; smooth = regresar deslizándose (después de seguir a otra cosa).
+  followPlayer(smooth = false) {
+    const cam = this.cameras.main;
+    cam.startFollow(this.player, true, smooth ? 0.1 : 1, smooth ? 0.1 : 1, -TILE / 2, -(TILE / 2 - SPRITE_Y));
+    if (smooth) this.time.delayedCall(900, () => cam.setLerp(1, 1));
+  }
+
+  // Algunas casillas cambian según sus vecinas: el seto muestra troncos donde termina.
+  autoTile(x, y) {
+    const name = this.tileAt(x, y);
+    const below = this.tileAt(x, y + 1);
+    if (name === 'hedge' && below && below !== 'hedge') return 'hedgeEdge';
+    if (name === 'roof' && below === 'roof') return 'roofInner';
+    if (name === 'tableH' && this.tileAt(x, y - 1) === 'chair') return 'tableHSeat';
+    if (name === 'tableV') {
+      if (this.tileAt(x + 1, y) === 'tableV') return 'tableVL';
+      if (this.tileAt(x - 1, y) === 'tableV') return 'tableVR';
+    }
+    return name;
+  }
+
+  createObject(raw) {
+    const base = TIPOS[raw.tipo] ?? TIPOS.nota;
+    const obj = { ...base, ...raw, id: raw.id ?? `${this.place.id}:${raw.x},${raw.y}` };
+    if (obj.tipo === 'taza' && state.vistos.includes(obj.id)) obj.sprite = 'taza-pintada';
+    if (obj.sprite) {
+      const flat = obj.tipo === 'recuerdo';
+      obj.image = this.add
+        .sprite((obj.x + obj.w / 2) * TILE, (obj.y + obj.h) * TILE, obj.sprite)
+        .setOrigin(0.5, 1) // centrado sobre su base: un dibujo puede ser más ancho que sus casillas
+        .setDepth(flat ? 0 : (obj.y + obj.h) * TILE);
+      if (flat) {
+        obj.image.play('brillo');
+        if (state.vistos.includes(obj.id)) obj.image.setAlpha(0.45);
+      }
+    }
+    if (obj.tipo === 'pieza' && !state.piezas.includes(obj.pieza)) obj.glint = this.addGlint(obj.x, obj.y);
+    if (obj.tipo === 'van') this.parkVan(obj);
+    return obj;
+  }
+
+  // La van solo está (se ve y estorba) si su viaje ya se hizo una vez.
+  parkVan(obj) {
+    const here = state.vistos.includes(`${obj.transporte}:llego`);
+    obj.image
+      ?.setOrigin(0.5)
+      .setPosition((obj.x + obj.w / 2) * TILE, (obj.y + obj.h / 2) * TILE)
+      .setAngle(obj.angulo ?? 180) // el dibujo mira hacia arriba; 180 = estacionada mirando hacia abajo
+      .setDepth((obj.y + obj.h) * TILE)
+      .setVisible(here);
+    obj.solido = here;
+  }
+
+  // La van llega manejando por la "ruta" del objeto (casillas por las que pasa) y se estaciona.
+  playVanArrival(t, obj) {
+    this.busy = true;
+    const img = obj.image;
+    const pts = (obj.ruta ?? [[obj.x, obj.y + 0.5]]).map(([x, y]) => ({ x: (x + 0.5) * TILE, y: (y + 0.5) * TILE }));
+    const heading = (a, b) => Phaser.Math.RadToDeg(Math.atan2(b.y - a.y, b.x - a.x)) + 90;
+    img.setOrigin(0.5).setPosition(pts[0].x, pts[0].y).setVisible(true).setDepth(5000);
+    if (pts.length > 1) img.setAngle(heading(pts[0], pts[1]));
+    this.cameras.main.startFollow(img, true, 0.08, 0.08);
+
+    let i = 1;
+    const nextLeg = () => {
+      if (i >= pts.length) return arrived();
+      const a = pts[i - 1];
+      const b = pts[i];
+      const last = i === pts.length - 1;
+      i++;
+      const turn = Phaser.Math.Angle.ShortestBetween(img.angle, heading(a, b));
+      this.tweens.add({
+        targets: img,
+        angle: img.angle + turn,
+        duration: Math.abs(turn) > 1 ? 350 : 0,
+        onComplete: () =>
+          this.tweens.add({
+            targets: img,
+            x: b.x,
+            y: b.y,
+            duration: (Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y) / 80) * 1000,
+            ease: last ? 'Sine.easeOut' : 'Linear',
+            onComplete: nextLeg,
+          }),
+      });
+    };
+    const arrived = () => {
+      state.vistos.push(`${t.id}:llego`);
+      saveGame();
+      this.parkVan(obj);
+      this.time.delayedCall(400, () =>
+        this.say(t.llegada ?? ['¡Llegó la van!'], () => {
+          this.followPlayer(true);
+          this.busy = false;
+        }),
+      );
+    };
+    this.time.delayedCall(600, nextLeg);
+  }
+
+  // Un destello que aparece de vez en cuando: la única pista de que ahí hay algo.
+  addGlint(x, y) {
+    const g = this.add.image(x * TILE + 11, y * TILE + 5, 'destello').setDepth(9000).setAlpha(0);
+    this.tweens.add({
+      targets: g,
+      alpha: 1,
+      duration: 180,
+      yoyo: true,
+      repeat: -1,
+      delay: Phaser.Math.Between(500, 3000),
+      repeatDelay: Phaser.Math.Between(3500, 6000),
+    });
+    return g;
+  }
+
+  createCharacter(key, tx, ty, dir) {
+    const c = this.add.sprite(tx * TILE, ty * TILE + SPRITE_Y, key).setOrigin(0);
+    c.tx = tx;
+    c.ty = ty;
+    c.foot = false;
+    this.face(c, dir);
+    this.updateDepth(c);
+    return c;
+  }
+
+  followerSpot(x, y, dir) {
+    const prefer = [OPPOSITE[dir], 'down', 'up', 'left', 'right'];
+    for (const d of prefer) {
+      const [dx, dy] = DIRS[d];
+      if (!this.isBlocked(x + dx, y + dy)) return { x: x + dx, y: y + dy };
+    }
+    return { x, y };
+  }
+
+  showBanner(name) {
+    if (!name) return;
+    const text = this.add.text(8, 7, name, {
+      fontFamily: FONT,
+      fontSize: '8px',
+      color: C.outline,
+      lineSpacing: 3,
+      wordWrap: { width: this.scale.width - 58 }, // deja lugar al contador de arriba a la derecha
+    });
+    const box = this.add.graphics();
+    box.fillStyle(hex(C.outline)).fillRect(3, 2, text.width + 10, text.height + 10);
+    box.fillStyle(hex(C.white)).fillRect(4, 3, text.width + 8, text.height + 8);
+    const banner = this.add.container(0, 0, [box, text]).setScrollFactor(0).setDepth(9000);
+    this.tweens.add({ targets: banner, alpha: 0, delay: 1800, duration: 400 });
+  }
+
+  // Cuadro blanco con borde, como el del nombre del lugar.
+  textBox(x, y, children, w, h) {
+    const box = this.add.graphics();
+    box.fillStyle(hex(C.outline)).fillRect(x - 1, y - 1, w + 2, h + 2);
+    box.fillStyle(hex(C.white)).fillRect(x, y, w, h);
+    return [box, ...children];
+  }
+
+  // Contadores de piezas, siempre a la vista: arriba a la derecha el total (ruedita)
+  // y abajo a la derecha los de este lugar (pin). El número se pone dorado al completarlos.
+  showCounters() {
+    this.counters?.destroy();
+    const { width: W, height: H } = this.scale;
+    const found = state.piezas;
+    const parts = [];
+    const badge = (y, iconKey, n, of) => {
+      const text = this.add.text(0, 0, `${n}/${of}`, {
+        fontFamily: FONT,
+        fontSize: '8px',
+        color: n === of ? C.goldDark : C.outline,
+      });
+      const w = text.width + 19;
+      const x = W - w - 2;
+      text.setPosition(x + 16, y + 3);
+      const icon = this.add.image(x + 1, y, iconKey).setOrigin(0);
+      parts.push(...this.textBox(x, y, [icon, text], w, 13));
+    };
+    badge(2, 'rueda-mini', found.length, PIEZAS.length);
+    const ids = (this.place.objetos ?? []).filter((o) => o.tipo === 'pieza').map((o) => o.pieza);
+    if (ids.length) badge(H - 15, 'pin-zona', ids.filter((id) => found.includes(id)).length, ids.length);
+    this.counters = this.add.container(0, 0, parts).setScrollFactor(0).setDepth(9000);
+  }
+
+  // ---------- Consultas del mapa ----------
+
+  tileAt(x, y) {
+    return LEGEND[this.letters[y]?.[x]];
+  }
+
+  objectAt(x, y, filter = () => true) {
+    return this.objects.find(
+      (o) => filter(o) && x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h,
+    );
+  }
+
+  isBlocked(x, y) {
+    if (x < 0 || y < 0 || x >= this.mapW || y >= this.mapH) return true;
+    if (SOLID.has(this.tileAt(x, y))) return true;
+    return Boolean(this.objectAt(x, y, (o) => o.solido));
+  }
+
+  // ---------- Personajes ----------
+
+  face(c, dir) {
+    c.dir = dir;
+    c.setFrame(`${viewOf(dir)}0`);
+    c.setFlipX(dir === 'left');
+  }
+
+  updateDepth(c) {
+    c.setDepth(c.y - SPRITE_Y + TILE);
+  }
+
+  moveCharacter(c, nx, ny, dir, onComplete) {
+    this.face(c, dir);
+    c.tx = nx;
+    c.ty = ny;
+    c.foot = !c.foot;
+    c.setFrame(`${viewOf(dir)}${c.foot ? 1 : 2}`);
+    this.time.delayedCall(STEP_MS / 2, () => c.setFrame(`${viewOf(c.dir)}0`));
+    this.tweens.add({
+      targets: c,
+      x: nx * TILE,
+      y: ny * TILE + SPRITE_Y,
+      duration: STEP_MS,
+      onUpdate: () => this.updateDepth(c),
+      onComplete,
+    });
+  }
+
+  // ---------- Bucle ----------
+
+  update() {
+    if (this.dialog.active) {
+      if (consume('up')) this.dialog.moveChoice(-1);
+      if (consume('down')) this.dialog.moveChoice(1);
+      if (consume('a')) this.dialog.advance();
+      else if (consume('b')) this.dialog.cancel();
+      return;
+    }
+    if (this.busy) return;
+    if (consume('a')) return this.interact();
+    if (consume('b')) return this.openWheel();
+    // Si se mantiene presionada, camina; si fue un toque rápido, da un solo paso.
+    const tapped = Object.keys(DIRS).find((d) => consume(d));
+    const dir = currentDirection() ?? tapped;
+    if (dir) this.step(dir);
+  }
+
+  step(dir) {
+    consume(dir);
+    const p = this.player;
+    this.face(p, dir);
+    const [dx, dy] = DIRS[dir];
+    const nx = p.tx + dx;
+    const ny = p.ty + dy;
+    if (this.isBlocked(nx, ny)) return;
+
+    this.busy = true;
+    const ox = p.tx;
+    const oy = p.ty;
+    this.moveCharacter(p, nx, ny, dir, () => this.afterStep());
+
+    const f = this.follower;
+    if (f.tx !== ox || f.ty !== oy) {
+      const fdir = f.tx < ox ? 'right' : f.tx > ox ? 'left' : f.ty < oy ? 'down' : 'up';
+      this.moveCharacter(f, ox, oy, fdir);
+    } else {
+      f.setVisible(true);
+      this.face(f, dir);
+    }
+  }
+
+  afterStep() {
+    const p = this.player;
+    Object.assign(state, { x: p.tx, y: p.ty, dir: p.dir });
+    saveGame();
+
+    const exit = (this.place.salidas ?? []).find((s) => s.x === p.tx && s.y === p.ty);
+    if (exit) return this.warp(exit);
+
+    this.busy = false;
+    const dir = currentDirection();
+    if (dir) this.step(dir); // seguir caminando sin pausa
+  }
+
+  warp(exit) {
+    if (!PLACES[exit.a]) {
+      this.busy = false;
+      return this.say(TEXTOS.caminoCerrado);
+    }
+    this.busy = true;
+    Object.assign(state, {
+      lugar: exit.a,
+      x: exit.llegada.x,
+      y: exit.llegada.y,
+      dir: normDir(exit.llegada.dir ?? this.player.dir),
+    });
+    saveGame();
+    this.cameras.main.fade(250, 0, 0, 0, true); // true: aunque siga el fundido de entrada
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart());
+  }
+
+  // ---------- Interacción ----------
+
+  interact() {
+    const p = this.player;
+    const [dx, dy] = DIRS[p.dir];
+    const fx = p.tx + dx;
+    const fy = p.ty + dy;
+
+    const f = this.follower;
+    if (f.visible && f.tx === fx && f.ty === fy) {
+      this.face(f, OPPOSITE[p.dir]);
+      const despues = this.place.companeroDespues;
+      if (despues && state.vistos.includes(despues.tras)) return this.say(despues.dialogo);
+      return this.say(this.place.companero ?? TEXTOS.companero);
+    }
+
+    const obj = this.objectAt(fx, fy) ?? this.objectAt(p.tx, p.ty, (o) => o.tipo === 'recuerdo');
+    if (obj) return this.readObject(obj);
+
+    const desc = this.place.descripciones?.[this.letters[fy]?.[fx]];
+    if (desc) this.say(desc);
+  }
+
+  readObject(obj) {
+    if (obj.tipo === 'taza') return this.readMug(obj);
+    if (obj.tipo === 'pieza') return this.findPiece(obj);
+    if (obj.tipo === 'van') {
+      const t = TRANSPORTES.find((x) => x.id === obj.transporte);
+      if (t)
+        return this.say(t.subir ?? ['¿Subimos?'], (picked) => picked === 0 && this.startTrip(t), { choices: ['Sí', 'No'] });
+    }
+    this.say(obj.dialogo ?? ['...'], () => {
+      if (obj.tipo !== 'recuerdo' || state.vistos.includes(obj.id)) return;
+      state.vistos.push(obj.id);
+      saveGame();
+      obj.image?.setAlpha(0.45);
+    });
+  }
+
+  // La taza: la primera vez abre la escena para pintarla; después solo se mira.
+  readMug(obj) {
+    if (state.vistos.includes(obj.id)) return this.say(obj.despues ?? ['...']);
+    this.say(obj.antes ?? ['...'], () => {
+      this.scene.launch('Taza', {
+        obj,
+        onDone: () => {
+          state.vistos.push(obj.id);
+          saveGame();
+          obj.image?.setTexture('taza-pintada');
+          clearPresses();
+        },
+      });
+      this.scene.pause();
+    });
+  }
+
+  findPiece(obj) {
+    if (state.piezas.includes(obj.pieza)) {
+      const desc = this.place.descripciones?.[this.letters[obj.y]?.[obj.x]];
+      return this.say(obj.despues ?? desc ?? ['Aquí ya no hay nada.']);
+    }
+    const info = PIEZAS.find((p) => p.id === obj.pieza);
+    this.say([...(obj.dialogo ?? []), `¡Encontraste ${info?.nombre ?? 'una pieza'}!`], () => {
+      state.piezas.push(obj.pieza);
+      saveGame();
+      obj.glint?.destroy();
+      this.openWheel(obj.pieza);
+    });
+  }
+
+  // Pantalla de la rueda (botón B, o sola al encontrar una pieza).
+  openWheel(nueva) {
+    if (nueva)
+      this.events.once(Phaser.Scenes.Events.RESUME, () => {
+        this.showCounters();
+        this.checkUnlocks();
+      });
+    this.scene.launch('Piezas', { nueva });
+    this.scene.pause();
+  }
+
+  // Si ya se juntaron las piezas que pide un transporte y todavía no se ha visto su viaje, empieza solo.
+  // Cuando ya se juntaron las piezas que pide un transporte, la van llega. Si no estamos en el lugar
+  // donde se estaciona, solo se oye el claxon y la llegada se ve al entrar ahí.
+  checkUnlocks() {
+    for (const t of TRANSPORTES) {
+      if (!t.requiere.every((id) => state.piezas.includes(id)) || state.vistos.includes(`${t.id}:llego`)) continue;
+      const van = this.objects.find((o) => o.tipo === 'van' && o.transporte === t.id);
+      if (van) return this.time.delayedCall(500, () => this.playVanArrival(t, van));
+      if (!state.vistos.includes(`${t.id}:aviso`)) {
+        state.vistos.push(`${t.id}:aviso`);
+        saveGame();
+        return this.time.delayedCall(400, () => this.say(t.aviso ?? ['Se oye un claxon allá afuera...']));
+      }
+    }
+  }
+
+  startTrip(t) {
+    if (this.scene.isActive('Viaje')) return;
+    this.scene.launch('Viaje', {
+      t,
+      onDone: () => {
+        if (!state.vistos.includes(t.id)) state.vistos.push(t.id);
+        saveGame();
+        this.objects.filter((o) => o.tipo === 'van').forEach((o) => this.parkVan(o));
+        const dest = t.destino;
+        if (dest && PLACES[dest.a]) this.warp({ a: dest.a, llegada: dest.llegada });
+      },
+    });
+    this.scene.pause();
+  }
+
+  say(lines, onClose, options) {
+    this.dialog.open(lines, onClose, options);
+  }
+}

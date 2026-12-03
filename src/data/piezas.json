@@ -1,0 +1,8 @@
+[
+  { "id": "base", "nombre": "la base de la rueda", "corto": "la base", "lugar": "jardin-guerrero" },
+  { "id": "cuarto-1", "nombre": "un cuarto de la rueda", "corto": "un cuarto", "lugar": "museo-calendario" },
+  { "id": "cuarto-2", "nombre": "otro cuarto de la rueda", "corto": "un cuarto", "lugar": "taller-ceramica" },
+  { "id": "cuarto-3", "nombre": "otro cuarto de la rueda", "corto": "un cuarto", "lugar": "sierra (pendiente)" },
+  { "id": "asientos", "nombre": "los asientos de la rueda", "corto": "los asientos", "lugar": "isla-del-coral (pendiente)" },
+  { "id": "cuarto-4", "nombre": "el último cuarto de la rueda", "corto": "el último cuarto", "lugar": "zicatela (pendiente)" }
+]

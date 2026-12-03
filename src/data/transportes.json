@@ -1,0 +1,45 @@
+[
+  {
+    "id": "van-sierra",
+    "_nota": "Cuando se juntan las piezas de 'requiere', la van llega manejando al Jardín Guerrero (si no estás ahí, se oye el claxon y la llegada se ve al entrar). Al hablarle se elige si subir; luego viene el viaje.",
+    "requiere": [
+      "base",
+      "cuarto-1",
+      "cuarto-2"
+    ],
+    "destino": {
+      "a": "sierra-queretaro",
+      "nombre": "Sierra de Querétaro",
+      "llegada": {
+        "x": 5,
+        "y": 5,
+        "dir": "abajo"
+      }
+    },
+    "aviso": [
+      "Se oye un claxon allá afuera...",
+      "¡Debe ser la van! Hay que ir a la calle del jardín."
+    ],
+    "llegada": [
+      "¡Pip, pip! Llegó la van.",
+      "Con las piezas del centro ya podemos ir a la Sierra."
+    ],
+    "subir": [
+      "La van que nos lleva a la Sierra.",
+      "¿Subimos?"
+    ],
+    "camino": [
+      "(Escribe aquí algo del camino a la Sierra: la música, la plática, el paisaje.)"
+    ],
+    "curvas": [
+      "¡Cuántas curvas! Ya casi llegamos."
+    ],
+    "fin": [
+      "Llegamos a la Sierra de Querétaro."
+    ],
+    "finPendiente": [
+      "Llegamos a la Sierra de Querétaro.",
+      "La Sierra todavía está en construcción... ¡pronto podremos explorarla!"
+    ]
+  }
+]

@@ -1,0 +1,179 @@
+{
+  "id": "jardin-guerrero",
+  "nombre": "Jardín Guerrero",
+  "_nota": "Basado en la vista satelital y las fotos de la carpeta referencias/. Simplificado a escala de juego: el pasillo central con la fuente, los laureles podados como muros, los pasillos bajo los árboles y la plaza roja de la estatua al sur. El Museo del Calendario queda al suroeste: cruzando la calle Vicente Guerrero, sobre la calle del sur del jardín. El Taller de cerámica queda al este, cruzando la calle: su puerta verde está en la fachada rosa del sur.",
+  "mapa": [
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "WWVWWVWWVWWVWWWWWWVWWVWWVWWWVWWVWW",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "RRRRRRSSHHHHHHPPPHHHHHHHHHSSRRRRRR",
+    "RRRRRRSSHHHHHHPPPHHHHHHHHHSSRRRRRR",
+    "RRRRRRSSHHHHHHPPPHHHHHHHHHSSRRRRRR",
+    "RRRRRRSSHHHLPPPOPPPLHHHHHHSSRRRRRR",
+    "RRRRRRSSHHHBPPPPPPPBHHHHHHSSRRRRRR",
+    "RRRRRRSSHHHPPPPPPPPPHHHHHHSSRRRRRR",
+    "RRRRRRSSHHHPPPPPPPPPHHHHHHSSRRRRRR",
+    "RRRRRRSSHHHPPPPPPPPPHHHHHHSSRRRRRR",
+    "RRRRRRSSHHHPPPPPPPPPHHHHHHSSRRRRRR",
+    "RRRRRRSSHHPPPPPPPPPPPPHHHHSSRRRRRR",
+    "RRRRRRSSHHPHHHPPPHHHHPHHHHSSRRRRRR",
+    "RRRRRRSSHHPJHHPPPHHHJPHHHHSSRRRRRR",
+    "RRRRRRSSHHPHHLPOPLHHHPHHHHSSRRRRRR",
+    "RRRRRRSSHHPBHHPPPHHHBPHHHHSSRRRRRR",
+    "RRRRRRSSHHPHHHPPPHHHHPHHHHSSRRRRRR",
+    "RRRRRRSSHHPJHLPPPLHHJPHHHHSSRRRRRR",
+    "RRRRRRSSHHPHHHPPPHHHHPHHHHSSRRRRRR",
+    "RRRRRRSSHHPAAAGGGGAAAAHHHHSSRRRRRR",
+    "RRRRRRSSHHAAAAGAAGAAAAHHHHSSRRRRRR",
+    "RRRRRRSSHHAAAAGAAGAAAAHHHHSSRRRRRR",
+    "RRRRRRSSAAAAAAGGGGAAAAHHHHSSRRRRRR",
+    "QKQUKQSSAAAAAAAAAAAAAAHHHHSSqqvXvq",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+  ],
+  "inicio": {
+    "x": 15,
+    "y": 19,
+    "dir": "arriba"
+  },
+  "descripciones": {
+    "H": [
+      "Los árboles del jardín, podados como grandes muros de hojas."
+    ],
+    "J": [
+      "Una jardinera amarilla con plantitas."
+    ],
+    "B": [
+      "Una banca de hierro, a la sombra de los árboles."
+    ],
+    "L": [
+      "Un farol. De noche todo el jardín se ilumina."
+    ],
+    "O": [
+      "Un círculo dibujado en la cantera del piso."
+    ],
+    "V": [
+      "Una ventana con balcón de hierro."
+    ],
+    "v": [
+      "Una ventana rosa con marco verde y cortinas blancas."
+    ]
+  },
+  "objetos": [
+    {
+      "tipo": "fuente",
+      "x": 14,
+      "y": 10,
+      "dialogo": [
+        "La fuente del centro del jardín.",
+        "El agua suena bajito, como siempre."
+      ]
+    },
+    {
+      "tipo": "fuentecita",
+      "x": 15,
+      "y": 9,
+      "dialogo": [
+        "Una fuentecita redonda con una esfera de piedra."
+      ]
+    },
+    {
+      "tipo": "fuentecita",
+      "x": 15,
+      "y": 13,
+      "dialogo": [
+        "Una fuentecita redonda con una esfera de piedra."
+      ]
+    },
+    {
+      "tipo": "estatua",
+      "x": 15,
+      "y": 22,
+      "dialogo": [
+        "Una estatua de bronce sobre su pedestal.",
+        "Vigila el jardín desde la plaza."
+      ]
+    },
+    {
+      "tipo": "letrero",
+      "x": 2,
+      "y": 25,
+      "dialogo": [
+        "MUCAL",
+        "MUSEO DEL CALENDARIO"
+      ]
+    },
+    {
+      "tipo": "letrero",
+      "x": 29,
+      "y": 25,
+      "dialogo": [
+        "TALLER DE CERÁMICA",
+        "Café y pinta tu pieza."
+      ]
+    },
+    {
+      "id": "recuerdo-nos-conocimos",
+      "tipo": "recuerdo",
+      "x": 10,
+      "y": 17,
+      "dialogo": [
+        "Aquí nos conocimos.",
+        "(Escribe aquí cómo fue ese día: qué pasó, qué nos dijimos, qué sentimos.)"
+      ]
+    },
+    {
+      "tipo": "pieza",
+      "pieza": "base",
+      "x": 20,
+      "y": 19,
+      "dialogo": [
+        "Entre las plantitas de la jardinera hay algo escondido..."
+      ]
+    },
+    {
+      "tipo": "van",
+      "transporte": "van-sierra",
+      "x": 27,
+      "y": 12,
+      "ruta": [
+        [
+          35,
+          3
+        ],
+        [
+          27,
+          3
+        ],
+        [
+          27,
+          12.5
+        ]
+      ],
+      "_nota": "Llega manejando por \"ruta\" (casillas de su centro: entra por la calle de arriba desde la derecha y baja por la calle del este) y se estaciona aquí."
+    }
+  ],
+  "salidas": [
+    {
+      "x": 3,
+      "y": 25,
+      "a": "museo-calendario",
+      "llegada": {
+        "x": 11,
+        "y": 29,
+        "dir": "arriba"
+      }
+    },
+    {
+      "x": 31,
+      "y": 25,
+      "a": "taller-ceramica",
+      "llegada": {
+        "x": 5,
+        "y": 9,
+        "dir": "arriba"
+      }
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "id": "taller-ceramica",
+  "nombre": "Taller de cerámica",
+  "_nota": "Basado en las fotos taller-*.webp de referencias/, en tamaño chico (casi cabe en una pantalla). Al frente el café: muros rosados con nichos de piezas blancas, piso de mosaico, mesas con mantel de cuadritos verdes, sillas de metal verde y la barra con vitrina. Por el arco se pasa al taller de muros azules, con la mesa larga blanca, bancos y la mesa de triplay. La taza está en la mesa de la izquierda.",
+  "mapa": [
+    "YYYYYYYYYYYY",
+    "YzjjzIzzjzjY",
+    "YlllllooppoY",
+    "YiiioooooooY",
+    "Ynqnq()qnqnY",
+    "YgttttttttgY",
+    "YtsttttttttY",
+    "YtaatttCCdtY",
+    "YttstttttttY",
+    "YtttttsaastY",
+    "YqvqqXqqvqqY"
+  ],
+  "inicio": {
+    "x": 5,
+    "y": 9,
+    "dir": "arriba"
+  },
+  "companero": [
+    "Termina de pintar tu taza... quiero ver cómo queda."
+  ],
+  "companeroDespues": {
+    "tras": "taza",
+    "dialogo": [
+      "Todavía no me la creo: dijiste que sí."
+    ]
+  },
+  "descripciones": {
+    "n": [
+      "Nichos en la pared, llenos de piezas blancas esperando color."
+    ],
+    "q": [
+      "Las paredes del café son color rosa."
+    ],
+    "v": [
+      "Una ventana con cortinas blancas. Entra mucha luz."
+    ],
+    "C": [
+      "La barra, con azulejitos de colores pegados al frente."
+    ],
+    "d": [
+      "Una vitrina con galletas y pan dulce."
+    ],
+    "a": [
+      "Una mesa con mantel de cuadritos verdes."
+    ],
+    "s": [
+      "Una silla de metal verde."
+    ],
+    "g": [
+      "Una costilla de Adán enorme."
+    ],
+    "z": [
+      "Las paredes del taller son azul pálido."
+    ],
+    "j": [
+      "Repisas con piezas recién horneadas, esperando a su dueño."
+    ],
+    "I": [
+      "Un perchero de madera en zigzag."
+    ],
+    "l": [
+      "La mesa larga del taller, con manchitas de esmalte."
+    ],
+    "i": [
+      "Un banco de madera."
+    ],
+    "p": [
+      "Una mesa de triplay. Encima hay una foca de cerámica con sombrero y paliacate."
+    ],
+    "Y": [
+      "Un muro grueso."
+    ]
+  },
+  "objetos": [
+    {
+      "id": "taza",
+      "tipo": "taza",
+      "x": 2,
+      "y": 7,
+      "antes": [
+        "Tu taza. Ya casi está lista...",
+        "Solo falta terminar de pintarla."
+      ],
+      "pista": "Pinta tu taza",
+      "mensaje": [
+        "¿Puedo",
+        "ser tu",
+        "novio?"
+      ],
+      "pistaRespuesta": "Pinta tu respuesta",
+      "pregunta": "¿Puedo ser tu novio?",
+      "si": [
+        "¡Sí!",
+        "(Escribe aquí lo que pasó después del sí.)"
+      ],
+      "no": [
+        "La taza tiembla un poquito...",
+        "¿Lo piensas otra vez?"
+      ],
+      "despues": [
+        "La taza que pintaste cuando dijiste que sí."
+      ],
+      "_nota": "La taza redonda: de un lado un globo aerostático con la lona de cuadros de colores (ella lo pinta); del otro, un gato que sostiene el letrero con las casillas Sí y No; el asa es la cola del gato. \"mensaje\" va en el letrero: hasta 3 renglones de 8 letras."
+    },
+    {
+      "tipo": "pieza",
+      "pieza": "cuarto-2",
+      "x": 10,
+      "y": 1,
+      "dialogo": [
+        "Entre las piezas recién horneadas hay una que no es de cerámica..."
+      ]
+    }
+  ],
+  "salidas": [
+    {
+      "x": 5,
+      "y": 10,
+      "a": "jardin-guerrero",
+      "llegada": {
+        "x": 31,
+        "y": 26,
+        "dir": "abajo"
+      }
+    }
+  ]
+}

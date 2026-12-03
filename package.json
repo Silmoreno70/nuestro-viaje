@@ -1,0 +1,19 @@
+{
+  "name": "nuestro-viaje",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Juego web estilo RPG retro que recorre los lugares que hemos visitado juntos.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173 --strictPort --host",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/press-start-2p": "^5.3.0",
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}

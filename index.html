@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#15121f" />
+    <title>Nuestro viaje</title>
+  </head>
+  <body>
+    <main class="consola">
+      <div class="marco-pantalla">
+        <div id="juego"></div>
+      </div>
+
+      <p class="marca">NUESTRO VIAJE</p>
+
+      <div class="controles">
+        <div class="cruceta" aria-label="Cruceta">
+          <button class="arriba" tabindex="-1" aria-label="Arriba"></button>
+          <button class="izquierda" tabindex="-1" aria-label="Izquierda"></button>
+          <span class="centro"></span>
+          <button class="derecha" tabindex="-1" aria-label="Derecha"></button>
+          <button class="abajo" tabindex="-1" aria-label="Abajo"></button>
+        </div>
+        <div class="botones-ab">
+          <button data-boton="b" class="boton-b" tabindex="-1">B</button>
+          <button data-boton="a" class="boton-a" tabindex="-1">A</button>
+        </div>
+      </div>
+
+      <p class="ayuda">Teclado: flechas para moverte · Z o Enter = A · X = B</p>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

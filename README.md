@@ -1,0 +1,160 @@
+# Nuestro viaje
+
+Juego web estilo RPG retro (resolución de consola portátil de 8 bits, 160×144) que recorre los lugares que hemos visitado juntos. Hecho con [Phaser 3](https://phaser.io) y [Vite](https://vite.dev).
+
+## Correrlo
+
+```powershell
+npm install
+npm run dev
+```
+
+Abre http://localhost:5173. Como usa `--host`, también se puede abrir desde el celular en la misma red Wi‑Fi con la IP que muestra la terminal.
+
+**Controles:** flechas o WASD para moverse · Z / Enter / Espacio = A · X / Esc = B. En el celular se usan la cruceta y los botones de la carcasa. Con B (fuera de un diálogo) se abre la rueda con las piezas encontradas.
+
+La partida se guarda sola en el navegador en cada paso.
+
+## Estructura
+
+```
+src/
+  places/        ← un archivo .json por lugar (aquí se edita casi todo)
+referencias/     fotos y vistas satelitales en las que se basa cada mapa
+  data/textos.json  textos generales (lo que dice él, caminos cerrados)
+  data/piezas.json  las piezas de la rueda y en qué lugar va cada una
+  art/           arte provisional dibujado con código + paleta de colores
+  scenes/        pantalla de título, mundo y escena de la taza
+  systems/       controles, diálogos y guardado
+```
+
+## Editar un lugar
+
+Cada lugar es un archivo en `src/places/`. Los que existen se cargan solos.
+
+```jsonc
+{
+  "id": "jardin-guerrero",        // nombre interno, sin espacios
+  "nombre": "Jardín Guerrero",    // aparece al entrar
+  "mapa": [ "TTTT...", ... ],     // una letra por casilla; todas las filas del mismo largo
+  "inicio": { "x": 9, "y": 13, "dir": "arriba" },
+  "descripciones": { "B": ["Una banca..."] },  // qué se lee al revisar ese tipo de casilla
+  "objetos": [ ... ],
+  "salidas": [ { "x": 9, "y": 1, "a": "museo-calendario", "llegada": { "x": 5, "y": 7, "dir": "arriba" } } ],
+  "companero": ["..."]            // opcional: lo que él dice en este lugar
+}
+```
+
+Las coordenadas empiezan en 0, arriba a la izquierda. `x` es la columna y `y` la fila.
+
+### Letras del mapa
+
+| Letra | Casilla | ¿Se puede pisar? |
+| --- | --- | --- |
+| `.` | pasto | sí |
+| `*` | flores | sí |
+| `P` | camino de cantera | sí |
+| `S` | calle empedrada | sí |
+| `T` | árbol | no |
+| `B` | banca | no |
+| `L` | farol | no |
+| `R` | techo | no |
+| `W` | pared | no |
+| `V` | ventana | no |
+| `D` | puerta | sí |
+| `f` | piso de madera | sí |
+| `r` | alfombra roja | sí |
+| `w` | pared interior | no |
+| `c` | pared con calendario | no |
+| `k` | pared con cuadro | no |
+| `x` | vitrina | no |
+| `e` | tapete de salida | sí |
+| `H` | seto de laureles (donde termina, se dibujan solos los troncos blancos) | no |
+| `J` | jardinera amarilla | no |
+| `A` | adoquín rojo | sí |
+| `G` | franja de piedra gris | sí |
+| `O` | círculo grabado en la cantera | sí |
+| `m` | muro blanco encalado | no |
+| `y` | muro con hiedra | no |
+| `u` | piso bajo un arco (el hueco de la portada) | sí |
+| `b` | piso de barro en diagonal | sí |
+| `M` | arbusto redondo en maceta | no |
+| `Q` | fachada crema | no |
+| `K` | ventana con reja en fachada crema | no |
+| `U` | portón del museo | sí |
+| `Y` | muro grueso visto desde arriba (paredes entre cuartos y pasillos) | no |
+| `F` | maceta con geranios | no |
+| `Z` | helecho en maceta | no |
+| `N` | mesa horizontal con mantel | no |
+| `E` | mesa vertical con mantel (dos `E` juntas forman una mesa ancha) | no |
+| `h` | silla | no |
+| `q` | muro rosado (taller) | no |
+| `v` | ventana con marco verde y cortinas | no |
+| `X` | puerta verde del taller | sí |
+| `n` | muro rosado con nichos de piezas blancas | no |
+| `t` | piso de mosaico tipo talavera | sí |
+| `o` | piso claro del taller | sí |
+| `z` | muro azul pálido | no |
+| `j` | muro azul con repisas | no |
+| `I` | muro azul con perchero en zigzag | no |
+| `C` | barra rosada | no |
+| `d` | barra con vitrina | no |
+| `a` | mesa con mantel de cuadritos verdes | no |
+| `s` | silla de metal verde | no |
+| `l` | mesa larga blanca | no |
+| `i` | banco de madera | no |
+| `p` | mesa de triplay | no |
+| `g` | costilla de Adán en maceta | no |
+| `(` `)` | arco rosado entre dos cuartos (siempre juntos: `()`) | sí |
+
+### Objetos
+
+| `tipo` | Qué es |
+| --- | --- |
+| `recuerdo` | Brillo en el piso. Se lee parado encima o de frente. Al leerlo queda marcado como visto. |
+| `letrero` | Placa dorada. |
+| `fuente` | Fuente lobulada de 3×3 casillas. |
+| `fuentecita` | Fuente redonda pequeña con esfera (1 casilla). |
+| `estatua` | Estatua de bronce sobre pedestal (2×2 casillas; el dibujo sobresale hacia arriba). |
+| `portada` | Portada blanca con remate y cruz, de 6 casillas de ancho. Se pone sobre una fila de muro `m` con dos `u` al centro para el arco. |
+| `fuente-patio` | Fuente redonda con borde de talavera y estatua blanca (2×2). |
+| `mesa` | Mesa de café con sombrilla. |
+| `cipres` | Ciprés alto (1 casilla de base, se ve de 3 de alto). |
+| `arbol` | Árbol grande de patio (2×2 de base; la copa es más ancha). |
+| `taza` | La taza sobre la mesa del taller. La primera vez dice `antes` y abre la escena: ella pinta el globo aerostático (`pista` es el letrero de arriba), la taza gira y el gato muestra el letrero con `mensaje` (hasta 3 renglones de 8 letras). Luego dice `pregunta` y ella pinta la casilla Sí o No (`pistaRespuesta`); se dice `si` o `no` (con `no` se vuelve a preguntar). Después del sí, dice `despues`. El dibujo de la taza está en `src/art/taza.js`. |
+| `pieza` | Pieza de la rueda escondida (`pieza`: id de `data/piezas.json`). No se ve: solo un destello de vez en cuando. Se encuentra revisando esa casilla con A; dice `dialogo` y luego "¡Encontraste…!" y muestra la rueda. Conviene ponerla sobre algo que se pueda revisar (una jardinera, una vitrina, una repisa). |
+| `van` | La van estacionada (`transporte`: id de `data/transportes.json`; `ruta`: casillas por donde llega manejando). Solo aparece cuando ya llegó. Al revisarla pregunta `subir` con Sí/No y, con Sí, empieza el viaje. |
+| `nota` | Invisible; sirve para poner texto en cualquier casilla. |
+
+Un lugar puede tener `companeroDespues` (`tras`: id de un recuerdo o de la taza; `dialogo`): lo que dice él una vez que eso ya pasó.
+
+`dialogo` es una lista: cada texto empieza un cuadro nuevo y, si no cabe, se parte solo.
+
+## Publicarlo
+
+```powershell
+npm run build
+```
+
+Sube la carpeta `dist/` a GitHub Pages o Netlify y comparte el link.
+
+## Las piezas de la rueda
+
+| Pieza | Dónde está |
+| --- | --- |
+| Base | Jardín Guerrero: en una jardinera amarilla del pasillo derecho. |
+| Cuarto 1 | Museo del Calendario: en una vitrina del cuarto del frente a la derecha. |
+| Cuarto 2 | Taller de cerámica: en las repisas del taller azul. |
+| Cuarto 3 | Sierra de Querétaro (cuando exista). |
+| Asientos | Isla del Coral (cuando exista). |
+| Cuarto 4 | Zicatela (cuando exista). |
+
+## Los transportes
+
+`src/data/transportes.json` dice qué piezas pide cada transporte (`requiere`) y a dónde lleva (`destino`). Al juntarlas, la van llega manejando al Jardín Guerrero; si ella está en otro lugar, se oye el claxon (`aviso`) y la llegada se ve al entrar al jardín. Textos: `llegada`, `subir` (la pregunta Sí/No), `camino` (durante el viaje), `curvas` (en la carretera de la sierra), `fin` y `finPendiente` (si el destino todavía no existe).
+
+## Pendiente
+
+- Arte definitivo: tileset y sprites de nosotros dos (hoy son provisionales, dibujados con código).
+- Música y efectos de sonido.
+- Los demás lugares del recorrido.
