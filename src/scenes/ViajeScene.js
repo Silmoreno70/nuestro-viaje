@@ -3,6 +3,7 @@
 // 1. Los dos se suben a la van, que espera en la calle.
 // 2. La van arranca tranquila; la ciudad se queda atrás y aparece el bosque.
 // 3. Al final, vista desde arriba: la carretera de la sierra, llena de curvas y con sacudiditas, hasta el letrero.
+// De regreso ("regreso": true) se sube en el bosque y el camino termina en la ciudad, sin curvas.
 // Los textos vienen de src/data/transportes.json.
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
@@ -38,6 +39,7 @@ export default class ViajeScene extends Phaser.Scene {
     this.wheelFrame = 0;
     this.done = false;
     this.curve = null;
+    this.back = Boolean(this.t.regreso);
     this.cameras.main.setBounds(0, 0, W, 144);
 
     // ---- paisaje de lado ----
@@ -61,6 +63,8 @@ export default class ViajeScene extends Phaser.Scene {
     this.van = this.add
       .container(VAN_X, VAN_Y, [this.add.image(0, 0, 'van-lado').setOrigin(0), ...this.wheels])
       .setDepth(3);
+
+    if (this.back) [this.city, this.sidewalk, this.forest, this.shoulder].forEach((s, i) => s.setAlpha(i < 2 ? 0 : 1));
 
     this.walkers = [
       this.add.sprite(100, SIDEWALK_Y - 14, 'ella', 'side0').setOrigin(0).setFlipX(true).setDepth(2),
@@ -109,11 +113,14 @@ export default class ViajeScene extends Phaser.Scene {
     // en carretera la van va tranquila: sin sacudidas (el viaje se agita hasta las curvas)
     this.tweens.add({ targets: this, speed: 3, duration: 1400, ease: 'Sine.easeIn' });
     const fade = { duration: 2600, delay: 1800 };
-    this.tweens.add({ targets: [this.city, this.sidewalk], alpha: 0, ...fade });
-    this.tweens.add({ targets: [this.forest, this.shoulder], alpha: 1, ...fade });
+    const [leaving, coming] = this.back
+      ? [[this.forest, this.shoulder], [this.city, this.sidewalk]]
+      : [[this.city, this.sidewalk], [this.forest, this.shoulder]];
+    this.tweens.add({ targets: leaving, alpha: 0, ...fade });
+    this.tweens.add({ targets: coming, alpha: 1, ...fade });
 
-    const thenCurves = () =>
-      this.time.delayedCall(Math.max(400, MIN_TRIP_MS - (this.time.now - this.departedAt)), () => this.toCurves());
+    const next = () => (this.back ? this.arrive() : this.toCurves());
+    const thenCurves = () => this.time.delayedCall(Math.max(400, MIN_TRIP_MS - (this.time.now - this.departedAt)), next);
     if (this.t.camino?.length) this.time.delayedCall(2000, () => this.say(this.t.camino, thenCurves));
     else thenCurves();
   }
@@ -170,6 +177,7 @@ export default class ViajeScene extends Phaser.Scene {
     this.jolt?.remove();
     this.sway = 0;
     this.cameras.main.shakeEffect.reset();
+    if (!this.curve) this.tweens.add({ targets: this, speed: 0, duration: 1200, ease: 'Sine.easeOut' }); // de regreso: frena en la ciudad
     const dest = this.t.destino ?? {};
     this.showBanner(dest.nombre);
     const ready = Boolean(PLACES[dest.a]);

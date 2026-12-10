@@ -24,7 +24,7 @@ referencias/     fotos y vistas satelitales en las que se basa cada mapa
   data/textos.json  textos generales (lo que dice él, caminos cerrados)
   data/piezas.json  las piezas de la rueda y en qué lugar va cada una
   art/           arte provisional dibujado con código + paleta de colores
-  scenes/        pantalla de título, mundo y escena de la taza
+  scenes/        pantalla de título, mundo, taza, rueda, viaje en van, columpio y viaje a Oaxaca
   systems/       controles, diálogos y guardado
 ```
 
@@ -107,6 +107,25 @@ Las coordenadas empiezan en 0, arriba a la izquierda. `x` es la columna y `y` la
 | `g` | costilla de Adán en maceta | no |
 | `(` `)` | arco rosado entre dos cuartos (siempre juntos: `()`) | sí |
 
+### Letras propias de un lugar
+
+Un lugar puede tener `"leyenda"` para darle otro significado a sus letras (las globales ya se acabaron). La Sierra de Querétaro usa:
+
+| Letra | Casilla | ¿Se puede pisar? |
+| --- | --- | --- |
+| `.` | pasto de monte | sí |
+| `t` | tierra roja | sí |
+| `e` | escalones de lajas | sí |
+| `m` | maguey | no |
+| `b` | matorral | no |
+| `h` | matorral que sí se atraviesa (camino escondido; solo se le asoma un poco de tierra abajo) | sí |
+| `r` | piedra grande | no |
+| `T` | encino | no |
+| `n` | mar de nubes | no |
+| `k` | orilla del mirador (piedras con nubes detrás) | no |
+
+Con `"niebla": true` pasa neblina despacio sobre el mapa.
+
 ### Objetos
 
 | `tipo` | Qué es |
@@ -123,7 +142,9 @@ Las coordenadas empiezan en 0, arriba a la izquierda. `x` es la columna y `y` la
 | `arbol` | Árbol grande de patio (2×2 de base; la copa es más ancha). |
 | `taza` | La taza sobre la mesa del taller. La primera vez dice `antes` y abre la escena: ella pinta el globo aerostático (`pista` es el letrero de arriba), la taza gira y el gato muestra el letrero con `mensaje` (hasta 3 renglones de 8 letras). Luego dice `pregunta` y ella pinta la casilla Sí o No (`pistaRespuesta`); se dice `si` o `no` (con `no` se vuelve a preguntar). Después del sí, dice `despues`. El dibujo de la taza está en `src/art/taza.js`. |
 | `pieza` | Pieza de la rueda escondida (`pieza`: id de `data/piezas.json`). No se ve: solo un destello de vez en cuando. Se encuentra revisando esa casilla con A; dice `dialogo` y luego "¡Encontraste…!" y muestra la rueda. Conviene ponerla sobre algo que se pueda revisar (una jardinera, una vitrina, una repisa). |
-| `van` | La van estacionada (`transporte`: id de `data/transportes.json`; `ruta`: casillas por donde llega manejando). Solo aparece cuando ya llegó. Al revisarla pregunta `subir` con Sí/No y, con Sí, empieza el viaje. |
+| `van` | La van estacionada (`transporte`: id de `data/transportes.json`; `ruta`: casillas por donde llega manejando). También sirve para el autobús (`"sprite": "autobus-arriba"`, `"h": 3`). Solo aparece cuando ya llegó (con `"siempre": true` está desde el principio; `angulo`: 0 mira hacia arriba, 180 hacia abajo). Al revisarla pregunta `subir` con Sí/No y, con Sí, empieza el viaje. |
+| `columpio` | El árbol torcido de la cima con el columpio (3 casillas de base). Abre la escena: dice `antes`, ella se columpia sobre el mar de nubes (A impulsa, B baja) y después de impulsarse 3 veces dice `dialogo`. |
+| `pena` | La peña naranja saliendo de las nubes (3×2, solo de adorno). |
 | `nota` | Invisible; sirve para poner texto en cualquier casilla. |
 
 Un lugar puede tener `companeroDespues` (`tras`: id de un recuerdo o de la taza; `dialogo`): lo que dice él una vez que eso ya pasó.
@@ -145,13 +166,17 @@ Sube la carpeta `dist/` a GitHub Pages o Netlify y comparte el link.
 | Base | Jardín Guerrero: en una jardinera amarilla del pasillo derecho. |
 | Cuarto 1 | Museo del Calendario: en una vitrina del cuarto del frente a la derecha. |
 | Cuarto 2 | Taller de cerámica: en las repisas del taller azul. |
-| Cuarto 3 | Sierra de Querétaro (cuando exista). |
+| Cuarto 3 | Sierra de Querétaro: debajo de una piedra, entrando por los matorrales falsos a media subida. |
 | Asientos | Isla del Coral (cuando exista). |
 | Cuarto 4 | Zicatela (cuando exista). |
 
 ## Los transportes
 
 `src/data/transportes.json` dice qué piezas pide cada transporte (`requiere`) y a dónde lleva (`destino`). Al juntarlas, la van llega manejando al Jardín Guerrero; si ella está en otro lugar, se oye el claxon (`aviso`) y la llegada se ve al entrar al jardín. Textos: `llegada`, `subir` (la pregunta Sí/No), `camino` (durante el viaje), `curvas` (en la carretera de la sierra), `fin` y `finPendiente` (si el destino todavía no existe).
+
+Un transporte con `"escena"` usa otra escena de viaje. El de Oaxaca (`avion-oaxaca`, `"escena": "Oaxaca"`) pide las piezas del centro y la de la Sierra: al encontrar la de la Sierra se avisa que hay que regresar a Querétaro, y en el jardín llega el autobús. El viaje: autobús al aeropuerto de la Ciudad de México (`autobus`), su primer vuelo con turbulencias ligeras (`avion`, `turbulencia`, `aterrizaje`) y el mar de Puerto Escondido con delfines (`delfines`). Cuando exista la Isla del Coral se puede agregar `asientos` a su `requiere`.
+
+Un transporte con `"regreso": true` (como `van-centro`, estacionada en la Sierra) no necesita piezas: el viaje va del bosque a la ciudad, sin curvas, y deja a los dos junto a la van del jardín.
 
 ## Pendiente
 

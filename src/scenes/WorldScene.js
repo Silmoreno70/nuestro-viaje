@@ -29,6 +29,8 @@ const TIPOS = {
   letrero: { w: 1, h: 1, solido: true, sprite: 'placa' },
   recuerdo: { w: 1, h: 1, solido: false, sprite: 'brillo' },
   van: { w: 1, h: 2, solido: true, sprite: 'van-arriba' }, // aparece estacionada cuando su viaje ya se desbloqueó
+  pena: { w: 3, h: 2, solido: true, sprite: 'pena' }, // la peña entre las nubes (Sierra)
+  columpio: { w: 3, h: 1, solido: true, sprite: 'columpio' }, // árbol torcido con columpio; abre ColumpioScene
   pieza: { w: 1, h: 1, solido: false, sprite: null }, // pieza de la rueda escondida; se encuentra revisando esa casilla
   nota: { w: 1, h: 1, solido: true, sprite: null },
 };
@@ -47,6 +49,7 @@ export default class WorldScene extends Phaser.Scene {
 
     const place = PLACES[state.lugar];
     this.place = place;
+    this.legend = { ...LEGEND, ...(place.leyenda ?? {}) }; // un lugar puede darle otro significado a sus letras
     state.piezas ??= [];
     this.letters = place.mapa.map((row) => [...row]);
     this.mapW = this.letters[0].length;
@@ -70,6 +73,7 @@ export default class WorldScene extends Phaser.Scene {
     this.follower.setVisible(spot.x !== state.x || spot.y !== state.y);
 
     this.setupCamera();
+    if (place.niebla) this.addMist();
     this.dialog = new Dialog(this);
     this.showBanner(place.nombre);
     this.showCounters();
@@ -131,9 +135,9 @@ export default class WorldScene extends Phaser.Scene {
     return obj;
   }
 
-  // La van solo está (se ve y estorba) si su viaje ya se hizo una vez.
+  // La van solo está (se ve y estorba) si ya llegó; con "siempre" está desde el principio.
   parkVan(obj) {
-    const here = state.vistos.includes(`${obj.transporte}:llego`);
+    const here = Boolean(obj.siempre) || state.vistos.includes(`${obj.transporte}:llego`);
     obj.image
       ?.setOrigin(0.5)
       .setPosition((obj.x + obj.w / 2) * TILE, (obj.y + obj.h / 2) * TILE)
@@ -188,6 +192,12 @@ export default class WorldScene extends Phaser.Scene {
       );
     };
     this.time.delayedCall(600, nextLeg);
+  }
+
+  // Neblina que pasa despacio sobre el mapa (lugares con "niebla": true).
+  addMist() {
+    const { width: W, height: H } = this.scale;
+    this.mist = this.add.tileSprite(0, 0, W, H, 'niebla').setOrigin(0).setScrollFactor(0).setAlpha(0.2).setDepth(8000);
   }
 
   // Un destello que aparece de vez en cuando: la única pista de que ahí hay algo.
@@ -276,7 +286,7 @@ export default class WorldScene extends Phaser.Scene {
   // ---------- Consultas del mapa ----------
 
   tileAt(x, y) {
-    return LEGEND[this.letters[y]?.[x]];
+    return this.legend[this.letters[y]?.[x]];
   }
 
   objectAt(x, y, filter = () => true) {
@@ -322,7 +332,12 @@ export default class WorldScene extends Phaser.Scene {
 
   // ---------- Bucle ----------
 
-  update() {
+  update(time) {
+    if (this.mist) {
+      const cam = this.cameras.main;
+      this.mist.tilePositionX = cam.scrollX * 0.6 + time * 0.004;
+      this.mist.tilePositionY = cam.scrollY * 0.6;
+    }
     if (this.dialog.active) {
       if (consume('up')) this.dialog.moveChoice(-1);
       if (consume('down')) this.dialog.moveChoice(1);
@@ -419,6 +434,7 @@ export default class WorldScene extends Phaser.Scene {
   readObject(obj) {
     if (obj.tipo === 'taza') return this.readMug(obj);
     if (obj.tipo === 'pieza') return this.findPiece(obj);
+    if (obj.tipo === 'columpio') return this.swing(obj);
     if (obj.tipo === 'van') {
       const t = TRANSPORTES.find((x) => x.id === obj.transporte);
       if (t)
@@ -447,6 +463,19 @@ export default class WorldScene extends Phaser.Scene {
       });
       this.scene.pause();
     });
+  }
+
+  // El columpio de la cima: abre la escena donde ella se columpia sobre el mar de nubes.
+  swing(obj) {
+    this.scene.launch('Columpio', {
+      obj,
+      onDone: () => {
+        if (!state.vistos.includes(obj.id)) state.vistos.push(obj.id);
+        saveGame();
+        clearPresses();
+      },
+    });
+    this.scene.pause();
   }
 
   findPiece(obj) {
@@ -479,6 +508,7 @@ export default class WorldScene extends Phaser.Scene {
   // donde se estaciona, solo se oye el claxon y la llegada se ve al entrar ahí.
   checkUnlocks() {
     for (const t of TRANSPORTES) {
+      if (t.regreso) continue; // las vans de regreso ya están estacionadas
       if (!t.requiere.every((id) => state.piezas.includes(id)) || state.vistos.includes(`${t.id}:llego`)) continue;
       const van = this.objects.find((o) => o.tipo === 'van' && o.transporte === t.id);
       if (van) return this.time.delayedCall(500, () => this.playVanArrival(t, van));
@@ -491,8 +521,9 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   startTrip(t) {
-    if (this.scene.isActive('Viaje')) return;
-    this.scene.launch('Viaje', {
+    const escena = t.escena ?? 'Viaje';
+    if (this.scene.isActive(escena)) return;
+    this.scene.launch(escena, {
       t,
       onDone: () => {
         if (!state.vistos.includes(t.id)) state.vistos.push(t.id);

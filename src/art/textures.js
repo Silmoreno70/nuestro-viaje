@@ -68,6 +68,17 @@ export const TILE_NAMES = [
   'monstera',
   'archL',
   'archR',
+  // Sierra de Querétaro (sus letras están en la "leyenda" del lugar)
+  'serrano',
+  'tierra',
+  'escalon',
+  'maguey',
+  'matorral',
+  'matorralPaso',
+  'roca',
+  'encino',
+  'nubes',
+  'borde',
 ];
 
 /** Letra del mapa → casilla. Se usa en los archivos de src/places/*.json */
@@ -174,6 +185,12 @@ export const SOLID = new Set([
   'stool',
   'plywood',
   'monstera',
+  'maguey',
+  'matorral',
+  'roca',
+  'encino',
+  'nubes',
+  'borde',
 ]);
 
 export const tileIndex = (name) => Math.max(0, TILE_NAMES.indexOf(name));
@@ -892,6 +909,183 @@ const DRAW = {
   },
   archR(p) {
     archHalf(p, 0);
+  },
+
+  // ---- Sierra de Querétaro ----
+
+  serrano(p) {
+    p(0, 0, 16, 16, C.serrano);
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        const r = hash(x, y, 60);
+        if (r < 0.07) p(x, y, 1, 1, C.serranoDark);
+        else if (r > 0.95) p(x, y, 1, 1, C.serranoLight);
+      }
+    for (const [x, y] of [[2, 5], [10, 2], [6, 11], [13, 12]]) {
+      p(x, y, 1, 2, C.serranoDark);
+      p(x + 1, y - 1, 1, 2, C.serranoLight);
+      p(x + 2, y, 1, 2, C.serranoDark);
+    }
+  },
+
+  tierra(p) {
+    speckle(p, C.tierra, C.tierraDark, 0.08, 61);
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        const r = hash(x, y, 62);
+        if (r < 0.025) p(x, y, 1, 1, C.lajaLight);
+        else if (r > 0.98) p(x, y, 1, 1, C.lajaGray);
+      }
+  },
+
+  // Escalones de lajas acomodadas sobre la tierra roja, como en la subida al mirador.
+  escalon(p) {
+    DRAW.tierra(p);
+    // una hilera de lajas disparejas por casilla, con tierra entre escalón y escalón
+    let x = -1;
+    let k = 0;
+    while (x < 16) {
+      const w = 3 + Math.floor(hash(k, 0, 63) * 4);
+      const y = 5 + Math.floor(hash(k, 1, 63) * 3) - 1;
+      const h = 5 + Math.floor(hash(k, 2, 63) * 2);
+      const body = hash(k, 0, 64) < 0.35 ? C.lajaGray : C.laja;
+      const x0 = Math.max(0, x);
+      const x1 = Math.min(16, x + w);
+      if (x1 > x0) {
+        p(x0, y, x1 - x0, h, body);
+        p(x0, y, x1 - x0, 1, C.lajaLight);
+        p(x0, y + h, x1 - x0, 1, C.lajaDark);
+        if (x1 - x0 > 3) p(x0 + 1, y + 2, 1, 1, C.lajaLight);
+      }
+      x += w + (hash(k, 3, 63) < 0.4 ? 1 : 0);
+      k++;
+    }
+  },
+
+  // Maguey: roseta de pencas azul verdosas.
+  maguey(p) {
+    DRAW.serrano(p);
+    p(3, 14, 10, 2, C.serranoDark);
+    const leaves = [[8, 0], [3, 2], [13, 2], [5, 4], [11, 4], [0, 8], [15, 8], [2, 13], [14, 13]];
+    for (const pass of [0, 1])
+      for (const [ex, ey] of leaves) {
+        const n = 24;
+        for (let i = 0; i <= n; i++) {
+          const t = i / n;
+          const cx = 8 + (ex - 8) * t;
+          const cy = 11 + (ey - 11) * t;
+          const w = (pass === 0 ? 2.2 : 1.5) * (1 - t * 0.85);
+          for (let y = Math.floor(cy - w); y <= cy + w; y++)
+            for (let x = Math.floor(cx - w); x <= cx + w; x++)
+              if (x >= 0 && x < 16 && y >= 0 && y < 16 && Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= w)
+                p(x, y, 1, 1, pass === 0 ? C.magueyDark : x + y < cx + cy ? C.magueyLight : C.maguey);
+        }
+        if (pass === 1) p(Math.min(15, ex), Math.min(15, ey), 1, 1, C.magueyDark);
+      }
+  },
+
+  matorral(p) {
+    DRAW.serrano(p);
+    p(1, 14, 14, 2, C.serranoDark);
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        const dx = x + 0.5 - 8;
+        const dy = (y + 0.5 - 7.5) * 1.1;
+        const r = 7.4 + 0.9 * Math.sin(Math.atan2(dy, dx) * 5 + 1);
+        const d = Math.hypot(dx, dy);
+        if (d > r) continue;
+        let c = C.matorral;
+        if (d > r - 1.2) c = C.matorralDark;
+        else if (dx + dy < -3 && hash(x >> 1, y >> 1, 65) < 0.6) c = C.matorralLight;
+        else if (hash(x, y, 66) < 0.15) c = C.matorralDark;
+        p(x, y, 1, 1, c);
+      }
+  },
+
+  // Casi igual que el matorral, pero se puede atravesar: los caminos escondidos.
+  // La pista: las ramas están abiertas abajo y se ve la vereda de tierra roja que cruza.
+  matorralPaso(p) {
+    DRAW.matorral(p);
+    p(0, 12, 16, 4, C.tierra);
+    for (let x = 0; x < 16; x++) {
+      p(x, 11 + (hash(x, 0, 72) < 0.5 ? 1 : 0), 1, 1, C.matorralDark);
+      if (hash(x, 1, 72) < 0.3) p(x, 14, 1, 1, C.tierraDark);
+    }
+    p(3, 13, 1, 1, C.lajaLight);
+    p(12, 14, 1, 1, C.lajaLight);
+  },
+
+  roca(p) {
+    DRAW.serrano(p);
+    p(2, 13, 13, 2, C.serranoDark);
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        const dx = (x + 0.5 - 8) / 6.6;
+        const dy = (y + 0.5 - 9) / 5.4;
+        const d = Math.hypot(dx, dy);
+        if (d > 1) continue;
+        let c = C.lajaGray;
+        if (d > 0.86) c = C.lajaDark;
+        else if (dx + dy < -0.55) c = C.lajaLight;
+        else if (dx + dy > 0.6) c = C.laja;
+        p(x, y, 1, 1, c);
+      }
+    p(6, 8, 4, 1, C.lajaDark);
+  },
+
+  // Encino de monte: copa redonda y oscura.
+  encino(p) {
+    DRAW.serrano(p);
+    p(2, 14, 12, 2, C.serranoDark);
+    p(7, 11, 2, 4, C.trunk);
+    for (let y = 0; y < 13; y++)
+      for (let x = 0; x < 16; x++) {
+        const dx = x - 7.5;
+        const dy = y - 6;
+        const d = Math.sqrt(dx * dx + dy * dy * 1.1);
+        if (d >= 7.6) continue;
+        let c = C.matorral;
+        if (d > 6.5) c = C.matorralDark;
+        else if (dx + dy < -4 && hash(x >> 1, y >> 1, 67) > 0.35) c = C.matorralLight;
+        else if (hash(x, y, 68) < 0.2) c = C.matorralDark;
+        p(x, y, 1, 1, c);
+      }
+  },
+
+  // Mar de nubes visto desde arriba (se repite sin costura).
+  nubes(p) {
+    p(0, 0, 16, 16, C.nubeSombra);
+    const puffs = [[3, 3, 4.5], [11, 2, 4], [7, 9, 5], [15, 11, 4.2], [1, 13, 3.6]];
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        let best = 9;
+        let lower = false;
+        for (const [cx, cy, r] of puffs) {
+          const dx = Math.min(Math.abs(x + 0.5 - cx), 16 - Math.abs(x + 0.5 - cx));
+          const dy = Math.min(Math.abs(y + 0.5 - cy), 16 - Math.abs(y + 0.5 - cy));
+          const d = Math.hypot(dx, dy) / r;
+          if (d < best) {
+            best = d;
+            lower = y + 0.5 > cy;
+          }
+        }
+        if (best < 0.75) p(x, y, 1, 1, C.nube);
+        else if (best < 1 && !lower) p(x, y, 1, 1, C.nube);
+        else if (best > 1.25 && hash(x, y, 69) < 0.5) p(x, y, 1, 1, C.nubeAzul);
+      }
+  },
+
+  // Orilla del mirador: el pasto termina en un borde de piedras y abajo están las nubes.
+  borde(p) {
+    DRAW.nubes((x, y, w, h, c) => y < 6 && p(x, y, w, Math.min(h, 6 - y), c));
+    DRAW.serrano((x, y, w, h, c) => y + h > 9 && p(x, Math.max(y, 9), w, h - Math.max(0, 9 - y), c));
+    for (let x = 0; x < 16; x++) {
+      const top = 5 + (hash(x >> 1, 0, 70) < 0.5 ? 0 : 1);
+      const seam = (x + 1) % 5 === 0;
+      p(x, top, 1, 1, seam ? C.lajaDark : C.lajaLight);
+      p(x, top + 1, 1, 9 - top - 2, seam ? C.lajaDark : hash(x, 1, 71) < 0.3 ? C.lajaGray : C.laja);
+      p(x, 8, 1, 1, C.lajaDark);
+    }
   },
 };
 

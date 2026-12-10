@@ -1,0 +1,162 @@
+{
+  "id": "sierra-queretaro",
+  "nombre": "Sierra de Querétaro",
+  "_nota": "Basado en las fotos sierra-*.webp/png de referencias/: el mirador al que se sube a pie por escalones de lajas sobre tierra roja, entre magueyes y matorrales, con neblina. En la cima, el árbol torcido con el columpio sobre el mar de nubes y la peña naranja al fondo. Las 'h' son matorrales que se pueden atravesar (caminos escondidos).",
+  "leyenda": {
+    ".": "serrano",
+    "t": "tierra",
+    "e": "escalon",
+    "m": "maguey",
+    "b": "matorral",
+    "h": "matorralPaso",
+    "r": "roca",
+    "T": "encino",
+    "n": "nubes",
+    "k": "borde"
+  },
+  "niebla": true,
+  "mapa": [
+    "nnnnnnnnnnnnnnnn",
+    "nnnnnnnnnnnnnnnn",
+    "nnnnnnnnnnnnnnnn",
+    "bkkkkkkkkkkkkkkb",
+    "Tb.....tt...m..T",
+    "Tm.....tt......T",
+    "Tbr....ee...rbbT",
+    "TTbm...ee..mbbbT",
+    "TTbbm..ee.hhbbTT",
+    "TTTbb..ee.b...bT",
+    "TTbmb..ee.b..rbT",
+    "TTbbb..ee.bbbbTT",
+    "TTbbm..eettt.mbT",
+    "TTTbbbbbb.ee..bT",
+    "TTb...hhh.ee.mbT",
+    "TTr...bbb.ee..bT",
+    "TTbm.bbbm.ee.bbT",
+    "TTTbbmbbb.ee.bTT",
+    "TTbb.ttttttt.bTT",
+    "TTbm.ee.bbmbbbTT",
+    "TTb..ee.mbbbmbTT",
+    "TTbm.ee..bbbbbTT",
+    "TTm..ee..mbbbbTT",
+    "Tbb..ee..bbmbbbT",
+    "Tb.....tt...m..T",
+    "T...tttttt.....T",
+    "Tr..tttttt...r.T",
+    "T...tttttt.....T",
+    "Tb.....tt...m..T",
+    "TTTTTTTTTTTTTTTT"
+  ],
+  "inicio": {
+    "x": 4,
+    "y": 26,
+    "dir": "arriba"
+  },
+  "companero": [
+    "Dicen que entre estos matorrales hay caminos escondidos...",
+    "Fíjate bien: donde se asoma la tierra roja, se puede pasar."
+  ],
+  "companeroDespues": {
+    "tras": "columpio",
+    "dialogo": [
+      "Desde el columpio parecía que volabas sobre las nubes."
+    ]
+  },
+  "descripciones": {
+    "m": [
+      "Un maguey enorme. Mejor no acercarse a sus espinas."
+    ],
+    "b": [
+      "Matorrales espesos."
+    ],
+    "h": [
+      "Las ramas de este matorral están abiertas abajo...",
+      "¿Se podrá pasar?"
+    ],
+    "r": [
+      "Una piedra grande."
+    ],
+    "T": [
+      "Un encino."
+    ],
+    "e": [
+      "Escalones de piedra. Todavía faltan muchos..."
+    ],
+    "n": [
+      "Un mar de nubes. Estamos más arriba que ellas."
+    ],
+    "k": [
+      "La orilla del mirador. Abajo, puras nubes.",
+      "Al fondo, la peña se asoma naranja por el sol."
+    ]
+  },
+  "objetos": [
+    {
+      "tipo": "van",
+      "transporte": "van-centro",
+      "siempre": true,
+      "angulo": 0,
+      "x": 3,
+      "y": 25,
+      "_nota": "La van que los trajo; al subirse regresan al centro (ver data/transportes.json)."
+    },
+    {
+      "tipo": "letrero",
+      "x": 9,
+      "y": 24,
+      "dialogo": [
+        "MIRADOR",
+        "Subida a pie hasta la cima."
+      ]
+    },
+    {
+      "id": "sierra-subida",
+      "tipo": "recuerdo",
+      "x": 13,
+      "y": 15,
+      "dialogo": [
+        "A media subida.",
+        "(Escribe aquí algo de la subida: la neblina, el cansancio, de qué platicamos.)"
+      ]
+    },
+    {
+      "tipo": "pieza",
+      "pieza": "cuarto-3",
+      "x": 2,
+      "y": 15,
+      "dialogo": [
+        "Debajo de la piedra hay algo que brilla..."
+      ],
+      "_nota": "Se llega por los matorrales falsos de la fila 14."
+    },
+    {
+      "tipo": "nota",
+      "x": 13,
+      "y": 10,
+      "dialogo": [
+        "Detrás de los matorrales hay un hueco escondido.",
+        "Parece que nadie más conoce este lugar."
+      ]
+    },
+    {
+      "id": "columpio",
+      "tipo": "columpio",
+      "x": 2,
+      "y": 4,
+      "antes": [
+        "¡Un columpio en la cima!",
+        "Desde aquí se ve todo el mar de nubes."
+      ],
+      "dialogo": [
+        "(Escribe aquí lo que sentiste en el columpio, arriba de las nubes.)"
+      ],
+      "_nota": "Abre la escena del columpio (ver ColumpioScene). 'antes' se dice al sentarse; 'dialogo' después de impulsarse un poco."
+    },
+    {
+      "tipo": "pena",
+      "x": 6,
+      "y": 1,
+      "_nota": "Solo de adorno: está sobre las nubes, no se alcanza."
+    }
+  ]
+}

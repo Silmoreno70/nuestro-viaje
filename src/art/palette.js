@@ -97,6 +97,45 @@ export const C = {
   catGrayDark: '#6f717d',
   catPink: '#f3a0a8',
 
+  // Sierra de Querétaro (mirador)
+  serrano: '#94ad5f', // pasto de monte, más seco que el del jardín
+  serranoDark: '#6f8a45',
+  serranoLight: '#bccb7c',
+  tierra: '#a65d3d', // tierra roja del sendero
+  tierraDark: '#7f432b',
+  laja: '#cf9e74', // lajas de los escalones
+  lajaLight: '#e8c79f',
+  lajaDark: '#8e6650',
+  lajaGray: '#aaa49c',
+  maguey: '#5e9488',
+  magueyDark: '#3c665f',
+  magueyLight: '#94c2b5',
+  matorral: '#4d7a3a',
+  matorralDark: '#32552b',
+  matorralLight: '#79a453',
+  nube: '#fbf7ef',
+  nubeSombra: '#d3dbec',
+  nubeAzul: '#a9b9de',
+  risco: '#d98b55', // la cara naranja de la peña
+  riscoDark: '#a35f3d',
+  riscoLight: '#efb27a',
+
+  // Viaje a Oaxaca: Ciudad de México, avión y el mar de Puerto Escondido
+  concreto: '#b9b6c4',
+  concretoDark: '#8d8a9a',
+  vidrio: '#5b7fa6',
+  vidrioLight: '#9fc0de',
+  mar: '#2f7fc4',
+  marDark: '#1d5a96',
+  marLight: '#69b8e6',
+  arena: '#efd59b',
+  arenaDark: '#d2b271',
+  palma: '#3f9a4a',
+  palmaDark: '#2a6e36',
+  delfin: '#7b8da8',
+  delfinDark: '#4f5d75',
+  delfinLight: '#c6d2e2',
+
   // Viajes
   monte: '#8f9fcf', // montañas lejanas
   monteLejos: '#b3c0e2',

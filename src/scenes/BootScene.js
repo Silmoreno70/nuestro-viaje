@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { generateTextures } from '../art/textures.js';
 import { makeWheelTextures } from '../art/rueda.js';
 import { makeTripTextures } from '../art/viaje.js';
+import { makeSierraTextures } from '../art/sierra.js';
+import { makeOaxacaTextures } from '../art/oaxaca.js';
 
 export default class BootScene extends Phaser.Scene {
   constructor() {
@@ -12,6 +14,8 @@ export default class BootScene extends Phaser.Scene {
     generateTextures(this);
     makeWheelTextures(this);
     makeTripTextures(this);
+    makeSierraTextures(this);
+    makeOaxacaTextures(this);
     this.anims.create({
       key: 'brillo',
       frames: [

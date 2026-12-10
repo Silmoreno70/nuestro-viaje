@@ -152,6 +152,29 @@
         ]
       ],
       "_nota": "Llega manejando por \"ruta\" (casillas de su centro: entra por la calle de arriba desde la derecha y baja por la calle del este) y se estaciona aquí."
+    },
+    {
+      "tipo": "van",
+      "transporte": "avion-oaxaca",
+      "sprite": "autobus-arriba",
+      "h": 3,
+      "x": 6,
+      "y": 9,
+      "ruta": [
+        [
+          -2,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          6,
+          10
+        ]
+      ],
+      "_nota": "El autobús al aeropuerto: entra por la calle de arriba desde la izquierda, baja por la calle del oeste y se estaciona aquí."
     }
   ],
   "salidas": [

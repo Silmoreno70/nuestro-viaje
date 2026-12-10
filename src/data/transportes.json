@@ -11,9 +11,9 @@
       "a": "sierra-queretaro",
       "nombre": "Sierra de Querétaro",
       "llegada": {
-        "x": 5,
-        "y": 5,
-        "dir": "abajo"
+        "x": 4,
+        "y": 26,
+        "dir": "arriba"
       }
     },
     "aviso": [
@@ -40,6 +40,83 @@
     "finPendiente": [
       "Llegamos a la Sierra de Querétaro.",
       "La Sierra todavía está en construcción... ¡pronto podremos explorarla!"
+    ]
+  },
+  {
+    "id": "van-centro",
+    "regreso": true,
+    "_nota": "La van de regreso: está estacionada en la Sierra desde que llegan. El viaje va del bosque a la ciudad, sin curvas.",
+    "requiere": [],
+    "destino": {
+      "a": "jardin-guerrero",
+      "nombre": "Centro de Querétaro",
+      "llegada": {
+        "x": 26,
+        "y": 12,
+        "dir": "abajo"
+      }
+    },
+    "subir": [
+      "La van de regreso al centro.",
+      "¿Nos vamos?"
+    ],
+    "fin": [
+      "De vuelta en el Jardín Guerrero."
+    ]
+  },
+  {
+    "id": "avion-oaxaca",
+    "escena": "Oaxaca",
+    "_nota": "Al juntar las piezas de 'requiere' (las del centro y la de la Sierra) llega el autobús al Jardín Guerrero. El viaje: autobús al aeropuerto de la Ciudad de México, avión a Oaxaca (su primer vuelo, con turbulencias ligeras) y el mar de Puerto Escondido con delfines. Cuando exista la Isla del Coral, se puede agregar 'asientos' a 'requiere'.",
+    "requiere": [
+      "base",
+      "cuarto-1",
+      "cuarto-2",
+      "cuarto-3"
+    ],
+    "destino": {
+      "a": "zicatela",
+      "nombre": "Zicatela, Puerto Escondido",
+      "llegada": {
+        "x": 5,
+        "y": 5,
+        "dir": "abajo"
+      }
+    },
+    "aviso": [
+      "¡Ya tenemos la pieza de la Sierra!",
+      "Hay que regresar a Querétaro: el autobús al aeropuerto nos espera en el jardín."
+    ],
+    "llegada": [
+      "¡Llegó el autobús al aeropuerto!",
+      "Primero a la Ciudad de México... y de ahí, a volar a Oaxaca."
+    ],
+    "subir": [
+      "El autobús al aeropuerto de la Ciudad de México.",
+      "¿Subimos?"
+    ],
+    "autobus": [
+      "Rumbo al aeropuerto de la Ciudad de México."
+    ],
+    "avion": [
+      "¡Nuestro primer vuelo!"
+    ],
+    "turbulencia": [
+      "¡Turbulencia!",
+      "Todo se mueve... ¡agárrate fuerte!"
+    ],
+    "aterrizaje": [
+      "Ya se ve el mar... ¡estamos llegando a Oaxaca!"
+    ],
+    "delfines": [
+      "¡Mira, delfines!"
+    ],
+    "fin": [
+      "Llegamos a Zicatela, en Puerto Escondido."
+    ],
+    "finPendiente": [
+      "Llegamos a Zicatela, en Puerto Escondido.",
+      "Zicatela todavía está en construcción... ¡pronto podremos explorarla!"
     ]
   }
 ]
