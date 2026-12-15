@@ -24,7 +24,7 @@ referencias/     fotos y vistas satelitales en las que se basa cada mapa
   data/textos.json  textos generales (lo que dice él, caminos cerrados)
   data/piezas.json  las piezas de la rueda y en qué lugar va cada una
   art/           arte provisional dibujado con código + paleta de colores
-  scenes/        pantalla de título, mundo, taza, rueda, viaje en van, columpio y viaje a Oaxaca
+  scenes/        pantalla de título, mundo, taza, rueda, viaje en van, columpio, viaje a Oaxaca (con el atardecer y el regreso) y motoneta
   systems/       controles, diálogos y guardado
 ```
 
@@ -144,6 +144,7 @@ Con `"niebla": true` pasa neblina despacio sobre el mapa.
 | `pieza` | Pieza de la rueda escondida (`pieza`: id de `data/piezas.json`). No se ve: solo un destello de vez en cuando. Se encuentra revisando esa casilla con A; dice `dialogo` y luego "¡Encontraste…!" y muestra la rueda. Conviene ponerla sobre algo que se pueda revisar (una jardinera, una vitrina, una repisa). |
 | `van` | La van estacionada (`transporte`: id de `data/transportes.json`; `ruta`: casillas por donde llega manejando). También sirve para el autobús (`"sprite": "autobus-arriba"`, `"h": 3`). Solo aparece cuando ya llegó (con `"siempre": true` está desde el principio; `angulo`: 0 mira hacia arriba, 180 hacia abajo). Al revisarla pregunta `subir` con Sí/No y, con Sí, empieza el viaje. |
 | `columpio` | El árbol torcido de la cima con el columpio (3 casillas de base). Abre la escena: dice `antes`, ella se columpia sobre el mar de nubes (A impulsa, B baja) y después de impulsarse 3 veces dice `dialogo`. |
+| `motoneta` | Abre el juego de la motoneta (pregunta `subir` con Sí/No). Lleva los mismos campos que `motoneta` en `transportes.json`. Para cuando exista Zicatela. |
 | `pena` | La peña naranja saliendo de las nubes (3×2, solo de adorno). |
 | `nota` | Invisible; sirve para poner texto en cualquier casilla. |
 
@@ -168,13 +169,17 @@ Sube la carpeta `dist/` a GitHub Pages o Netlify y comparte el link.
 | Cuarto 2 | Taller de cerámica: en las repisas del taller azul. |
 | Cuarto 3 | Sierra de Querétaro: debajo de una piedra, entrando por los matorrales falsos a media subida. |
 | Asientos | Isla del Coral (cuando exista). |
-| Cuarto 4 | Zicatela (cuando exista). |
+| Cuarto 4 | Zicatela: se gana en el juego de la motoneta al llegar (juntando 10 conchas o llegando a la meta). |
 
 ## Los transportes
 
 `src/data/transportes.json` dice qué piezas pide cada transporte (`requiere`) y a dónde lleva (`destino`). Al juntarlas, la van llega manejando al Jardín Guerrero; si ella está en otro lugar, se oye el claxon (`aviso`) y la llegada se ve al entrar al jardín. Textos: `llegada`, `subir` (la pregunta Sí/No), `camino` (durante el viaje), `curvas` (en la carretera de la sierra), `fin` y `finPendiente` (si el destino todavía no existe).
 
 Un transporte con `"escena"` usa otra escena de viaje. El de Oaxaca (`avion-oaxaca`, `"escena": "Oaxaca"`) pide las piezas del centro y la de la Sierra: al encontrar la de la Sierra se avisa que hay que regresar a Querétaro, y en el jardín llega el autobús. El viaje: autobús al aeropuerto de la Ciudad de México (`autobus`), su primer vuelo con turbulencias ligeras (`avion`, `turbulencia`, `aterrizaje`) y el mar de Puerto Escondido con delfines (`delfines`). Cuando exista la Isla del Coral se puede agregar `asientos` a su `requiere`.
+
+Al llegar a Zicatela, después de los delfines, se juega **el juego de la motoneta** (campo `motoneta` de `avion-oaxaca`) mientras falte su `pieza`: la carretera avanza sola, se esquivan los coches (los dos carriles de la izquierda vienen de frente) y se gana juntando `conchas` o llegando a la meta. Con 3 choques se pierde y pregunta si intentarlo otra vez. Textos: `intro`, `gana`, `pierde`.
+
+Después (se gane, se pierda o ya se tenga la pieza) viene **el paseo en la motoneta por la costera al atardecer**, de lado: el sol se mete en el mar, palmeras a contraluz y gaviotas (`atardecer`). Luego **el regreso al avión**: llegan en la motoneta a la pista, se suben (`vuelta`) y el avión despega ya de noche; `fin` se dice volando, y el viaje termina de vuelta en el jardín (el `destino` de este transporte solo lleva `nombre`, para el letrero de llegada). El arte está en `src/art/atardecer.js`.
 
 Un transporte con `"regreso": true` (como `van-centro`, estacionada en la Sierra) no necesita piezas: el viaje va del bosque a la ciudad, sin curvas, y deja a los dos junto a la van del jardín.
 

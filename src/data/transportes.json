@@ -67,7 +67,7 @@
   {
     "id": "avion-oaxaca",
     "escena": "Oaxaca",
-    "_nota": "Al juntar las piezas de 'requiere' (las del centro y la de la Sierra) llega el autobús al Jardín Guerrero. El viaje: autobús al aeropuerto de la Ciudad de México, avión a Oaxaca (su primer vuelo, con turbulencias ligeras) y el mar de Puerto Escondido con delfines. Cuando exista la Isla del Coral, se puede agregar 'asientos' a 'requiere'.",
+    "_nota": "Al juntar las piezas de 'requiere' (las del centro y la de la Sierra) llega el autobús al Jardín Guerrero. El viaje: autobús al aeropuerto de la Ciudad de México, avión a Oaxaca (su primer vuelo, con turbulencias ligeras), el mar de Puerto Escondido con delfines, el juego de la motoneta (mientras falte su pieza), el paseo en motoneta por la costera al atardecer ('atardecer') y el regreso al avión ('vuelta'); 'fin' se dice ya volando de noche. Cuando exista la Isla del Coral, se puede agregar 'asientos' a 'requiere'.",
     "requiere": [
       "base",
       "cuarto-1",
@@ -75,13 +75,7 @@
       "cuarto-3"
     ],
     "destino": {
-      "a": "zicatela",
-      "nombre": "Zicatela, Puerto Escondido",
-      "llegada": {
-        "x": 5,
-        "y": 5,
-        "dir": "abajo"
-      }
+      "nombre": "Zicatela, Puerto Escondido"
     },
     "aviso": [
       "¡Ya tenemos la pieza de la Sierra!",
@@ -111,12 +105,32 @@
     "delfines": [
       "¡Mira, delfines!"
     ],
-    "fin": [
-      "Llegamos a Zicatela, en Puerto Escondido."
+    "motoneta": {
+      "_nota": "El juego de la motoneta al llegar a Zicatela (se juega mientras falte la pieza). 'conchas' es cuántas hay que juntar; también se gana llegando a la meta.",
+      "pieza": "cuarto-4",
+      "conchas": 10,
+      "intro": [
+        "Ya en Zicatela, rentamos una motoneta para movernos.",
+        "Esquiva los coches y junta 10 conchas... o llega hasta la meta."
+      ],
+      "gana": [
+        "¡Lo logramos!"
+      ],
+      "pierde": [
+        "¡Ay! Chocamos demasiadas veces...",
+        "¿Lo intentamos otra vez?"
+      ]
+    },
+    "atardecer": [
+      "Después de la motoneta, una vuelta por la costera...",
+      "El sol metiéndose en el mar. Qué atardecer tan bonito."
     ],
-    "finPendiente": [
-      "Llegamos a Zicatela, en Puerto Escondido.",
-      "Zicatela todavía está en construcción... ¡pronto podremos explorarla!"
+    "vuelta": [
+      "Y de ahí, de regreso al avión.",
+      "¡Hasta pronto, Zicatela!"
+    ],
+    "fin": [
+      "De vuelta a Querétaro... ¡qué viaje!"
     ]
   }
 ]

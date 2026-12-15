@@ -2,13 +2,16 @@
 // 1. Autobús de Querétaro al aeropuerto de la Ciudad de México.
 // 2. El avión, su primer vuelo: despegue, nubes y aterrizaje junto al mar, con turbulencias
 //    ligeras (tironcitos de pantalla y el avión que se mece un poco).
-// 3. Llegando a Puerto Escondido: el mar con delfines saltando.
+// 3. Llegando a Puerto Escondido: el mar con delfines saltando; luego el juego de la motoneta
+//    (MotonetaScene) mientras falte su pieza.
+// 4. Un paseo en la motoneta por la costera, de lado, al atardecer.
+// 5. De regreso al avión: los dos llegan en la motoneta y el avión despega ya de noche.
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
 import { BUS_WHEELS } from '../art/oaxaca.js';
-import { PLACES } from '../places/index.js';
 import Dialog, { FONT } from '../systems/Dialog.js';
 import { consume, clearPresses } from '../systems/controls.js';
+import { state } from '../systems/state.js';
 
 const W = 160;
 const H = 144;
@@ -41,6 +44,9 @@ export default class OaxacaScene extends Phaser.Scene {
     this.wheelAcc = 0;
     this.wheelFrame = 0;
     this.wheels = [];
+    this.bike = null;
+    this.bikeSpin = false;
+    this.bikeAcc = 0;
     this.dialog = new Dialog(this);
     this.busLeg();
   }
@@ -76,6 +82,11 @@ export default class OaxacaScene extends Phaser.Scene {
       this.layers = [];
       this.wheels = [];
       this.speed = 0;
+      this.drift = false;
+      this.sea = null;
+      this.foam = null;
+      this.bike = null;
+      this.bikeSpin = false;
       build.call(this);
     });
   }
@@ -244,12 +255,125 @@ export default class OaxacaScene extends Phaser.Scene {
     this.time.delayedCall(700, jump);
     this.time.delayedCall(600, () => this.time.delayedCall(Phaser.Math.Between(150, 300), () => this.dolphinJump(56, 92)));
 
-    const dest = this.t.destino ?? {};
-    const lines = (PLACES[dest.a] ? this.t.fin : this.t.finPendiente) ?? this.t.fin ?? ['Llegamos.'];
-    // primero se ven los delfines un rato; luego los textos
+    // primero se ven los delfines un rato; luego los textos, la motoneta y el atardecer
     this.time.delayedCall(3800, () =>
-      this.say(this.t.delfines ?? ['¡Mira, delfines!'], () => this.time.delayedCall(1200, () => this.say(lines, () => this.finish()))),
+      this.say(this.t.delfines ?? ['¡Mira, delfines!'], () => this.time.delayedCall(1200, () => this.scooterThen(() => this.nextLeg(this.sunsetLeg)))),
     );
+  }
+
+  // Ya en Zicatela: el juego de la motoneta, mientras falte su pieza de la rueda.
+  scooterThen(next) {
+    const cfg = this.t.motoneta;
+    if (!cfg || (cfg.pieza && state.piezas?.includes(cfg.pieza))) return next();
+    this.scene.launch('Motoneta', {
+      cfg,
+      parent: 'Oaxaca',
+      onDone: () => {
+        clearPresses();
+        this.time.delayedCall(400, next);
+      },
+    });
+    this.scene.pause();
+  }
+
+  // ---------- 4. La costera al atardecer ----------
+
+  sunsetLeg() {
+    // todo va arriba del cuadro de diálogo (y 98) para que la motoneta siempre se vea
+    const SEA = 44;
+    const BEACH = 64;
+    const ROAD_Y = 80;
+    this.keep(this.add.image(0, SEA - 60, 'cielo-tarde').setOrigin(0));
+    this.strip(-4, 40, 'nubes-tarde', 0.04);
+    this.sun = this.keep(this.add.image(116, SEA - 4, 'sol-tarde')); // detrás del mar: se mete en él
+    this.strip(SEA - 14, 14, 'cerros-tarde', 0.08);
+    this.strip(SEA, BEACH - SEA, 'mar-tarde', 0.15);
+    const glow = this.keep(this.add.image(116, SEA, 'reflejo').setOrigin(0.5, 0).setScale(1, 0.8));
+    this.tweens.add({ targets: glow, alpha: 0.5, duration: 700, yoyo: true, repeat: -1 });
+    this.strip(BEACH - 2, 12, 'playa-tarde', 0.45);
+    this.strip(ROAD_Y - 60, 56, 'palmas-tarde', 0.7);
+    this.strip(ROAD_Y - 6, 6, 'barda-tarde', 1);
+    this.strip(ROAD_Y, 18, 'carretera-tarde', 1);
+    this.ride(this.keep(this.add.image(60, ROAD_Y + 16, 'motoneta-lado-0').setOrigin(0.5, 1).setDepth(3)));
+    this.tweens.add({ targets: this.bike, y: ROAD_Y + 15, duration: 220, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.strip(ROAD_Y + 16, 28, 'matas-tarde', 1.6).setDepth(5);
+    this.keep(this.add.rectangle(0, ROAD_Y + 44, W, H, hex(C.silueta)).setOrigin(0).setDepth(5));
+    const dusk = this.keep(this.add.rectangle(0, 0, W, H, hex(C.tarde1)).setOrigin(0).setAlpha(0).setDepth(8));
+    this.gulls();
+    this.speed = 2.2;
+
+    this.cameras.main.fadeIn(700, 0, 0, 0);
+    this.tweens.add({ targets: this.sun, y: SEA + 8, duration: 16000 });
+    this.tweens.add({ targets: glow, scaleY: 0.5, duration: 16000 });
+    this.tweens.add({ targets: dusk, alpha: 0.3, duration: 16000 });
+    const start = this.time.now;
+    const lines = this.t.atardecer ?? ['Un paseo por la costera al atardecer.'];
+    this.time.delayedCall(2000, () =>
+      this.say(lines, () => this.time.delayedCall(Math.max(1500, 11000 - (this.time.now - start)), () => this.nextLeg(this.returnLeg))),
+    );
+  }
+
+  ride(bike) {
+    this.bike = bike;
+    this.bikeSpin = true;
+    return bike;
+  }
+
+  // Gaviotas que cruzan el cielo aleteando.
+  gulls() {
+    [[30, 18], [44, 24], [120, 30]].forEach(([x, y], i) => {
+      const g = this.keep(this.add.image(x, y, 'gaviota-0').setDepth(1));
+      this.time.addEvent({ delay: 240 + i * 50, loop: true, callback: () => g.active && g.setTexture(g.texture.key === 'gaviota-0' ? 'gaviota-1' : 'gaviota-0') });
+      this.tweens.add({ targets: g, x: x - 70, y: y + Phaser.Math.Between(-6, 6), duration: 12000 + i * 1500 });
+    });
+  }
+
+  // ---------- 5. De regreso al avión ----------
+
+  returnLeg() {
+    // también arriba del cuadro de diálogo
+    const SEA = 44;
+    const RW = 72;
+    this.keep(this.add.image(0, SEA - 60, 'cielo-tarde').setOrigin(0));
+    this.stars = this.strip(0, 44, 'estrellas', 0.03, 0).setDepth(9); // encima de la noche
+    this.ground = [
+      this.strip(SEA - 14, 14, 'cerros-tarde', 0.1),
+      this.strip(SEA, RW - SEA, 'mar-tarde', 0.2),
+      this.strip(RW, 24, 'pista', 1).setTint(0xc8a0b4),
+      this.strip(RW + 24, 28, 'pasto-frente', 1.4).setTint(0x8a6a8c),
+      this.keep(this.add.rectangle(0, RW + 52, W, H, 0x3b2e48).setOrigin(0)),
+    ];
+    this.plane = this.keep(this.add.image(PLANE_X + 24, RW - 9, 'avion').setTint(0xf2cdbf).setDepth(9));
+    this.night = this.keep(this.add.rectangle(0, 0, W, H, hex(C.tarde1)).setOrigin(0).setAlpha(0.35).setDepth(8));
+    const bike = this.ride(this.keep(this.add.image(-20, RW + 20, 'motoneta-lado-0').setOrigin(0.5, 1).setDepth(5)));
+
+    this.cameras.main.fadeIn(600, 0, 0, 0);
+    this.tweens.add({ targets: bike, x: 30, duration: 2400, ease: 'Sine.easeOut' });
+    this.time.delayedCall(2400, () => {
+      this.bikeSpin = false;
+      this.time.delayedCall(400, () =>
+        this.say(this.t.vuelta ?? ['De regreso al avión.'], () => {
+          this.tweens.add({ targets: bike, alpha: 0, duration: 500 }); // se suben al avión
+          this.time.delayedCall(900, () => this.takeOffHome());
+        }),
+      );
+    });
+  }
+
+  takeOffHome() {
+    this.tweens.add({ targets: this, speed: 6, duration: 2600, ease: 'Sine.easeIn' });
+    this.time.delayedCall(2600, () => {
+      this.tweens.add({ targets: this.plane, angle: -10, duration: 500 });
+      this.tweens.add({ targets: this.plane, y: 44, duration: 3400, ease: 'Sine.easeInOut' });
+      this.tweens.add({ targets: this.ground, y: '+=130', duration: 3400, ease: 'Sine.easeIn' });
+      this.tweens.add({ targets: this.stars, alpha: 1, duration: 3000, delay: 800 });
+      this.tweens.add({ targets: this.night, alpha: 0.55, duration: 3400 });
+      this.time.delayedCall(1200, () => this.plane?.setTexture('avion-vuelo'));
+      this.time.delayedCall(3600, () => {
+        this.tweens.add({ targets: this.plane, angle: 0, duration: 800 });
+        this.time.delayedCall(1000, () => this.say(this.t.fin ?? ['De vuelta a casa.'], () => this.finish()));
+      });
+    });
   }
 
   // Un delfín sale del agua en arco y vuelve a entrar, con salpicaduras.
@@ -331,6 +455,14 @@ export default class OaxacaScene extends Phaser.Scene {
     if (this.drift) {
       this.sea?.forEach((s, i) => (s.tilePositionX = Math.sin(time / 900 + i) * 6 + i * 23));
       if (this.foam) this.foam.tilePositionX = Math.sin(time / 700) * 4;
+    }
+
+    if (this.bike?.active && this.bikeSpin) {
+      this.bikeAcc += delta;
+      if (this.bikeAcc > 90) {
+        this.bikeAcc = 0;
+        this.bike.setTexture(this.bike.texture.key === 'motoneta-lado-0' ? 'motoneta-lado-1' : 'motoneta-lado-0');
+      }
     }
 
     if (this.speed > 0.05 && this.wheels.length) {

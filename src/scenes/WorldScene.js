@@ -31,6 +31,7 @@ const TIPOS = {
   van: { w: 1, h: 2, solido: true, sprite: 'van-arriba' }, // aparece estacionada cuando su viaje ya se desbloqueó
   pena: { w: 3, h: 2, solido: true, sprite: 'pena' }, // la peña entre las nubes (Sierra)
   columpio: { w: 3, h: 1, solido: true, sprite: 'columpio' }, // árbol torcido con columpio; abre ColumpioScene
+  motoneta: { w: 1, h: 1, solido: true, sprite: 'motoneta' }, // abre el juego de la motoneta (MotonetaScene)
   pieza: { w: 1, h: 1, solido: false, sprite: null }, // pieza de la rueda escondida; se encuentra revisando esa casilla
   nota: { w: 1, h: 1, solido: true, sprite: null },
 };
@@ -435,6 +436,7 @@ export default class WorldScene extends Phaser.Scene {
     if (obj.tipo === 'taza') return this.readMug(obj);
     if (obj.tipo === 'pieza') return this.findPiece(obj);
     if (obj.tipo === 'columpio') return this.swing(obj);
+    if (obj.tipo === 'motoneta') return this.say(obj.subir ?? ['¿Nos subimos a la motoneta?'], (picked) => picked === 0 && this.ride(obj), { choices: ['Sí', 'No'] });
     if (obj.tipo === 'van') {
       const t = TRANSPORTES.find((x) => x.id === obj.transporte);
       if (t)
@@ -476,6 +478,18 @@ export default class WorldScene extends Phaser.Scene {
       },
     });
     this.scene.pause();
+  }
+
+  // El juego de la motoneta; si al ganar sale una pieza nueva, se muestra la rueda.
+  ride(cfg) {
+    const before = [...state.piezas];
+    this.scene.launch('Motoneta', { cfg, parent: 'World', onDone: () => this.showNewPiece(before) });
+    this.scene.pause();
+  }
+
+  showNewPiece(before) {
+    const nueva = state.piezas.find((p) => !before.includes(p));
+    if (nueva) this.time.delayedCall(300, () => this.openWheel(nueva));
   }
 
   findPiece(obj) {
@@ -523,9 +537,11 @@ export default class WorldScene extends Phaser.Scene {
   startTrip(t) {
     const escena = t.escena ?? 'Viaje';
     if (this.scene.isActive(escena)) return;
+    const before = [...state.piezas];
     this.scene.launch(escena, {
       t,
       onDone: () => {
+        this.showNewPiece(before); // p. ej. la del juego de la motoneta en Zicatela
         if (!state.vistos.includes(t.id)) state.vistos.push(t.id);
         saveGame();
         this.objects.filter((o) => o.tipo === 'van').forEach((o) => this.parkVan(o));

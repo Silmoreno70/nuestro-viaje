@@ -40,7 +40,10 @@ export default class PiezasScene extends Phaser.Scene {
     const style = { fontFamily: FONT, fontSize: '8px', color: C.white };
     this.add.text(W / 2, 112, `${found.length} de ${PIEZAS.length} piezas`, style).setOrigin(0.5, 0);
     const nueva = PIEZAS.find((p) => p.id === this.nueva);
-    if (nueva) this.add.text(W / 2, 126, `¡Nueva: ${nueva.corto}!`, { ...style, color: C.gold }).setOrigin(0.5, 0);
+    if (nueva)
+      this.add
+        .text(W / 2, 124, `¡Nueva: ${nueva.corto}!`, { ...style, color: C.gold, align: 'center', lineSpacing: 2, wordWrap: { width: W - 8 } })
+        .setOrigin(0.5, 0);
 
     this.ready = false;
     this.time.delayedCall(this.nueva ? 1200 : 250, () => (this.ready = true));
