@@ -173,7 +173,7 @@ Sube la carpeta `dist/` a GitHub Pages o Netlify y comparte el link.
 
 ## Los transportes
 
-`src/data/transportes.json` dice qué piezas pide cada transporte (`requiere`) y a dónde lleva (`destino`). Al juntarlas, la van llega manejando al Jardín Guerrero; si ella está en otro lugar, se oye el claxon (`aviso`) y la llegada se ve al entrar al jardín. Textos: `llegada`, `subir` (la pregunta Sí/No), `camino` (durante el viaje), `curvas` (en la carretera de la sierra), `fin` y `finPendiente` (si el destino todavía no existe).
+`src/data/transportes.json` dice qué piezas pide cada transporte (`requiere`) y a dónde lleva (`destino`). Al juntarlas, la van llega manejando al Jardín Guerrero; si ella está en otro lugar, se oye el claxon (`aviso`) y la llegada se ve al entrar al jardín. Textos: `llegada`, `subir` (la pregunta Sí/No), `camino` (durante el viaje), `curvas` (en la carretera de la sierra), `descompuso` y `reparada` (a media sierra la van se detiene echando humo, la arreglan y sigue), `fin` y `finPendiente` (si el destino todavía no existe).
 
 Un transporte con `"escena"` usa otra escena de viaje. El de Oaxaca (`avion-oaxaca`, `"escena": "Oaxaca"`) pide las piezas del centro y la de la Sierra: al encontrar la de la Sierra se avisa que hay que regresar a Querétaro, y en el jardín llega el autobús. El viaje: autobús al aeropuerto de la Ciudad de México (`autobus`), su primer vuelo con turbulencias ligeras (`avion`, `turbulencia`, `aterrizaje`) y el mar de Puerto Escondido con delfines (`delfines`), y un paseo por la playa donde una ola se lleva la chancla de ella (`chancla`, `chanclaMar`).
 
@@ -183,6 +183,16 @@ Después (se gane, se pierda o ya se tenga la pieza) viene **el paseo en la moto
 
 **El viaje en globo** (`globo-nayarit`, `"escena": "Globo"`) pide las cinco piezas de los cuartos y la base. Al juntarlas llega otro autobús al jardín y el de Oaxaca se va (el objeto van acepta `"seVaCon": "<id de transporte>"`: deja de verse cuando ese transporte llega). El viaje: autobús al acueducto (`autobus`), el globo amarrado que sube y baja (`globo`, `amarrado`) hasta que se suelta la cuerda, el minijuego de volar hasta Nayarit esquivando aves (`juego`: `intro`, `gana`, `pierde` y, si se quiere, `pieza`; se sube manteniendo A o ↑), el globo baja en la playa de Nayarit (`nayarit`), la lancha con ballenas (`lancha`, `ballenas`), la llegada a la Isla del Coral (`isla`) y **el snorkel** (`snorkel`), mientras falten los asientos: bajo el agua, con peces y corales, se nada con las flechas (↓ para sumergirse; hay que salir a respirar) y en los brillos de la arena se busca con A. Los textos de lo que hay en cada brillo están en `snorkel.hallazgos`; los asientos están en el último. Al final, `fin`. Escenas: `GloboScene` (reutiliza `OaxacaScene`), `GloboJuegoScene` y `SnorkelScene`; arte en `src/art/globo.js` y `src/art/snorkel.js`.
 
+**El final** (`tren-puebla`, `"escena": "Tren"`, `"auto": true`). Al encontrar la sexta pieza, la pantalla de la rueda festeja: da una vuelta, salen destellos y dice "¡Al fin! ¡Completaste la rueda!". Al cerrarla sale `aviso` y el tren arranca solo, porque un transporte con `auto` no necesita van. El viaje: `tren` y `volcanes` (el Popocatépetl y el Iztaccíhuatl), y al llegar a Puebla, `llegada`. Ahí está el mapa `puebla` (`src/places/puebla.json`) con:
+- **El carrusel** (objeto `carrusel`: `subir`, `dialogo`), que abre `CarruselScene`.
+- **La base de la Estrella** (objeto `estrella`):
+  - Sin las seis piezas dice `falta`.
+  - Con ellas pregunta `colocar`: la ruedita armada sube, brilla y crece hasta ser la Estrella de Puebla (`puesta`).
+  - Luego pregunta `subir` y abre el final (`EstrellaScene`): de noche, la rueda girando con su cabina roja subiendo y fuegos artificiales. Sale el mensaje (`final.mensaje`, un cuadro por frase) y termina con `final.continuara`.
+  - Después se puede seguir paseando por Puebla y volver a subirse.
+
+Arte en `src/art/puebla.js`; la Estrella armada (patas, aro y cabinas) está en `src/scenes/estrella.js`.
+
 Un transporte con `"regreso": true` (como `van-centro`, estacionada en la Sierra) no necesita piezas: el viaje va del bosque a la ciudad, sin curvas, y deja a los dos junto a la van del jardín.
 
 ## Pendiente
@@ -190,5 +200,3 @@ Un transporte con `"regreso": true` (como `van-centro`, estacionada en la Sierra
 - Arte definitivo: tileset y sprites de nosotros dos (hoy son provisionales, dibujados con código).
 - Música y efectos de sonido.
 - Los demás lugares del recorrido.
-- El tren a Puebla, el final.
-- Viaje en van a la Sierra: un eventito de la van descompuesta durante la subida (pasó en el viaje real; por eso no llegamos al amanecer).

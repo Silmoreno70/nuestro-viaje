@@ -8,6 +8,7 @@ import { state, saveGame, normDir } from '../systems/state.js';
 import TEXTOS from '../data/textos.json';
 import PIEZAS from '../data/piezas.json';
 import TRANSPORTES from '../data/transportes.json';
+import { buildEstrella } from './estrella.js';
 
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -32,6 +33,8 @@ const TIPOS = {
   pena: { w: 3, h: 2, solido: true, sprite: 'pena' }, // la peña entre las nubes (Sierra)
   columpio: { w: 3, h: 1, solido: true, sprite: 'columpio' }, // árbol torcido con columpio; abre ColumpioScene
   motoneta: { w: 1, h: 1, solido: true, sprite: 'motoneta' }, // abre el juego de la motoneta (MotonetaScene)
+  carrusel: { w: 3, h: 3, solido: true, sprite: 'carrusel-0' }, // abre CarruselScene
+  estrella: { w: 6, h: 2, solido: true, sprite: null }, // la base de la Estrella de Puebla (ver placeEstrella)
   pieza: { w: 1, h: 1, solido: false, sprite: null }, // pieza de la rueda escondida; se encuentra revisando esa casilla
   nota: { w: 1, h: 1, solido: true, sprite: null },
 };
@@ -133,6 +136,11 @@ export default class WorldScene extends Phaser.Scene {
     }
     if (obj.tipo === 'pieza' && !state.piezas.includes(obj.pieza)) obj.glint = this.addGlint(obj.x, obj.y);
     if (obj.tipo === 'van') this.parkVan(obj);
+    if (obj.tipo === 'carrusel') {
+      let f = 0;
+      this.time.addEvent({ delay: 380, loop: true, callback: () => obj.image.active && obj.image.setTexture(`carrusel-${(f ^= 1)}`) });
+    }
+    if (obj.tipo === 'estrella') this.buildEstrellaBase(obj);
     return obj;
   }
 
@@ -340,7 +348,8 @@ export default class WorldScene extends Phaser.Scene {
 
   // ---------- Bucle ----------
 
-  update(time) {
+  update(time, delta) {
+    if (this.estrella?.wheel.visible) this.estrella.turn(delta * 0.00012); // la Estrella gira despacito
     if (this.mist) {
       const cam = this.cameras.main;
       this.mist.tilePositionX = cam.scrollX * 0.6 + time * 0.004;
@@ -444,6 +453,9 @@ export default class WorldScene extends Phaser.Scene {
     if (obj.tipo === 'taza') return this.readMug(obj);
     if (obj.tipo === 'pieza') return this.findPiece(obj);
     if (obj.tipo === 'columpio') return this.swing(obj);
+    if (obj.tipo === 'estrella') return this.readEstrella(obj);
+    if (obj.tipo === 'carrusel')
+      return this.say(obj.subir ?? ['¿Nos subimos al carrusel?'], (picked) => picked === 0 && this.carousel(obj), { choices: ['Sí', 'No'] });
     if (obj.tipo === 'motoneta') return this.say(obj.subir ?? ['¿Nos subimos a la motoneta?'], (picked) => picked === 0 && this.ride(obj), { choices: ['Sí', 'No'] });
     if (obj.tipo === 'van') {
       const t = TRANSPORTES.find((x) => x.id === obj.transporte);
@@ -483,6 +495,118 @@ export default class WorldScene extends Phaser.Scene {
         if (!state.vistos.includes(obj.id)) state.vistos.push(obj.id);
         saveGame();
         clearPresses();
+      },
+    });
+    this.scene.pause();
+  }
+
+  // ---------- Puebla: el carrusel y la Estrella ----------
+
+  carousel(obj) {
+    this.scene.launch('Carrusel', {
+      cfg: obj,
+      parent: 'World',
+      onDone: () => {
+        if (!state.vistos.includes(obj.id)) state.vistos.push(obj.id);
+        saveGame();
+      },
+    });
+    this.scene.pause();
+  }
+
+  // La base de la Estrella: las patas siempre; el aro y las cabinas cuando ya se colocó la rueda.
+  buildEstrellaBase(obj) {
+    const depth = (obj.y + obj.h) * TILE;
+    const ax = (obj.x + obj.w / 2) * TILE;
+    const ay = depth - 68; // el eje (ver estrella-patas)
+    obj.estrella = buildEstrella(this, ax, ay, depth);
+    obj.axle = { x: ax, y: ay };
+    const placed = state.vistos.includes('estrella:puesta');
+    obj.estrella.wheel.setVisible(placed);
+    if (!placed) obj.glint = this.addGlint(obj.x + obj.w / 2 - 0.5, obj.y);
+    this.estrella = obj.estrella;
+  }
+
+  readEstrella(obj) {
+    if (state.vistos.includes('estrella:puesta'))
+      return this.say(obj.subir ?? ['¿Nos subimos a la Estrella?'], (picked) => picked === 0 && this.rideEstrella(obj), { choices: ['Sí', 'No'] });
+    if (!PIEZAS.every((p) => state.piezas.includes(p.id))) return this.say(obj.falta ?? ['Aquí falta algo...']);
+    this.say(obj.colocar ?? ['¿Colocamos la rueda?'], (picked) => picked === 0 && this.placeEstrella(obj), { choices: ['Sí', 'No'] });
+  }
+
+  // La ruedita armada (las seis piezas) sube a su lugar, brilla y crece hasta ser la Estrella.
+  placeEstrella(obj) {
+    this.busy = true;
+    obj.glint?.destroy();
+    const { x, y } = obj.axle;
+    const cam = this.cameras.main;
+    cam.stopFollow();
+    cam.pan(x, y + 20, 900, 'Sine.easeInOut');
+    const layer = (id) => (id === 'base' ? 0 : id === 'asientos' ? 2 : 1);
+    const pieces = [...PIEZAS].sort((a, b) => layer(a.id) - layer(b.id)).map((p) => this.add.image(0, 0, `pieza-${p.id}`).setOrigin(44 / 88, 40 / 88));
+    const small = this.add.container(x, y + 50, pieces).setScale(0.25).setAlpha(0).setDepth(9500);
+    this.time.delayedCall(1000, () =>
+      this.tweens.add({
+        targets: small,
+        y,
+        alpha: 1,
+        scale: 0.45,
+        duration: 1400,
+        ease: 'Sine.easeOut',
+        onComplete: () => {
+          this.tweens.add({ targets: small, angle: 360, duration: 900, ease: 'Sine.easeIn' });
+          this.time.delayedCall(800, () => this.growEstrella(obj, small));
+        },
+      }),
+    );
+  }
+
+  growEstrella(obj, small) {
+    const { width: SW, height: SH } = this.scale;
+    const flash = this.add.rectangle(0, 0, SW, SH, hex(C.white)).setOrigin(0).setScrollFactor(0).setDepth(9600).setAlpha(0);
+    this.tweens.add({
+      targets: flash,
+      alpha: 1,
+      duration: 250,
+      yoyo: true,
+      hold: 150,
+      onYoyo: () => {
+        small.destroy();
+        const { wheel } = obj.estrella;
+        wheel.setVisible(true).setScale(0.45);
+        this.tweens.add({ targets: wheel, scale: 1, duration: 1100, ease: 'Back.easeOut' });
+        this.cameras.main.shake(500, 0.01);
+        for (let k = 0; k < 14; k++)
+          this.time.delayedCall(k * 90, () => {
+            const a = Math.random() * Math.PI * 2;
+            const r = Phaser.Math.Between(20, 56);
+            const s = this.add.image(obj.axle.x + Math.cos(a) * r, obj.axle.y + Math.sin(a) * r, 'destello').setDepth(9500);
+            this.tweens.add({ targets: s, alpha: 0, scale: 1.8, duration: 700, onComplete: () => s.destroy() });
+          });
+      },
+      onComplete: () => flash.destroy(),
+    });
+    this.time.delayedCall(2300, () => {
+      state.vistos.push('estrella:puesta');
+      saveGame();
+      this.say(obj.puesta ?? ['¡La Estrella de Puebla!'], () =>
+        this.say(obj.subir ?? ['¿Nos subimos a la Estrella?'], (picked) => {
+          this.followPlayer(true);
+          this.busy = false;
+          if (picked === 0) this.rideEstrella(obj);
+        }, { choices: ['Sí', 'No'] }),
+      );
+    });
+  }
+
+  // El final: arriba de la Estrella, con fuegos artificiales y el mensaje.
+  rideEstrella(obj) {
+    this.scene.launch('Estrella', {
+      cfg: obj.final,
+      parent: 'World',
+      onDone: () => {
+        if (!state.vistos.includes('final')) state.vistos.push('final');
+        saveGame();
       },
     });
     this.scene.pause();
@@ -531,6 +655,11 @@ export default class WorldScene extends Phaser.Scene {
   checkUnlocks() {
     for (const t of TRANSPORTES) {
       if (t.regreso) continue; // las vans de regreso ya están estacionadas
+      // "auto": el viaje empieza solo (sin van que llegue), p. ej. el tren a Puebla al completar la rueda
+      if (t.auto) {
+        if (!t.requiere.every((id) => state.piezas.includes(id)) || state.vistos.includes(t.id)) continue;
+        return this.time.delayedCall(500, () => this.say(t.aviso ?? ['¡Vámonos!'], () => this.startTrip(t)));
+      }
       if (!t.requiere.every((id) => state.piezas.includes(id)) || state.vistos.includes(`${t.id}:llego`)) continue;
       const van = this.objects.find((o) => o.tipo === 'van' && o.transporte === t.id);
       if (van) return this.time.delayedCall(500, () => this.playVanArrival(t, van));

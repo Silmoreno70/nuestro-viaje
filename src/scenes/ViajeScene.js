@@ -138,7 +138,7 @@ export default class ViajeScene extends Phaser.Scene {
       cam.startFollow(this.topVan, true, 1, 0.15);
       cam.fadeIn(350, 0, 0, 0);
       this.startJolts();
-      this.tweens.add({
+      this.curveTween = this.tweens.add({
         targets: this.curve,
         u: 1,
         duration: CURVAS_MS,
@@ -146,7 +146,40 @@ export default class ViajeScene extends Phaser.Scene {
         onComplete: () => this.arrive(),
       });
       if (this.t.curvas?.length) this.time.delayedCall(CURVAS_MS * 0.45, () => this.say(this.t.curvas));
+      if (this.t.descompuso?.length) this.time.delayedCall(CURVAS_MS * 0.62, () => this.breakdown());
     });
+  }
+
+  // A media sierra la van se descompone: se detiene echando humo, la arreglan y sigue.
+  breakdown() {
+    if (this.dialog.active) {
+      this.afterDialog = () => this.breakdown(); // primero que termine el diálogo de las curvas
+      return;
+    }
+    this.curveTween.pause();
+    this.jolt?.remove();
+    this.sway = 0;
+    this.cameras.main.shake(160, 0.008); // el jalón al descomponerse
+    const smoke = this.time.addEvent({
+      delay: 160,
+      loop: true,
+      callback: () => {
+        const puff = this.add.rectangle(this.topVan.x + Phaser.Math.Between(-3, 3), this.topVan.y - 6, 3, 3, hex(C.stone)).setDepth(9);
+        this.tweens.add({ targets: puff, y: puff.y - 14, x: puff.x + Phaser.Math.Between(-5, 5), alpha: 0, scale: 2, duration: 900, onComplete: () => puff.destroy() });
+      },
+    });
+    this.time.delayedCall(700, () =>
+      this.say(this.t.descompuso, () =>
+        // una pequeña pausa mientras la arreglan
+        this.time.delayedCall(1400, () => {
+          smoke.remove();
+          this.say(this.t.reparada ?? ['¡Listo! A seguir.'], () => {
+            this.curveTween.resume();
+            this.startJolts();
+          });
+        }),
+      ),
+    );
   }
 
   // Viaje agitado, pero sin exagerar: de vez en cuando un tironcito de cámara (1 px)

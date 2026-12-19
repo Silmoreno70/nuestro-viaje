@@ -38,14 +38,21 @@
     "curvas": [
       "¡Cuántas curvas! Ya casi llegamos."
     ],
+    "descompuso": [
+      "¡Uy! La van se descompuso...",
+      "Nos tocó esperar a que la arreglaran."
+    ],
+    "reparada": [
+      "¡Listo, ya quedó!",
+      "A seguir subiendo."
+    ],
     "fin": [
       "Llegamos a la Sierra de Querétaro."
     ],
     "finPendiente": [
       "Llegamos a la Sierra de Querétaro.",
       "La Sierra todavía está en construcción... ¡pronto podremos explorarla!"
-    ],
-    "_pendiente": "Pendiente: en el viaje real, la van se descompuso durante la subida a la Sierra (por eso no llegamos al amanecer). Agregar un eventito en el viaje para recordarlo."
+    ]
   },
   {
     "id": "van-centro",
@@ -248,5 +255,45 @@
       "Qué día: el globo, las ballenas, el snorkel...",
       "De vuelta a casa."
     ]
+  },
+  {
+    "id": "tren-puebla",
+    "_nota": "El viaje final. Con 'auto' empieza solo (sin van) en cuanto se juntan las seis piezas: después del festejo de la rueda completa sale 'aviso' y arranca el tren (TrenScene). Llega al mapa de Puebla.",
+    "escena": "Tren",
+    "auto": true,
+    "requiere": [
+      "base",
+      "cuarto-1",
+      "cuarto-2",
+      "cuarto-3",
+      "cuarto-4",
+      "asientos"
+    ],
+    "aviso": [
+      "La rueda ya está completa...",
+      "pero aquí no cabe.",
+      "Hay que llevarla a donde va: ¡a Puebla!"
+    ],
+    "tren": [
+      "¡Rumbo a Puebla, en tren!",
+      "Con la rueda completa en la maleta."
+    ],
+    "volcanes": [
+      "¡Mira, los volcanes!",
+      "El Popocatépetl y el Iztaccíhuatl."
+    ],
+    "llegada": [
+      "¡Llegamos a Puebla!",
+      "Vamos a buscar dónde va la Estrella."
+    ],
+    "destino": {
+      "nombre": "Puebla",
+      "a": "puebla",
+      "llegada": {
+        "x": 9,
+        "y": 18,
+        "dir": "arriba"
+      }
+    }
   }
 ]

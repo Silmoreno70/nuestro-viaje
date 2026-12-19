@@ -3,6 +3,9 @@
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
 import { WHEEL_SIZE } from '../art/rueda.js';
+
+const CX = 44; // centro de la rueda dentro de cada pieza (ver art/rueda.js)
+const CY = 40;
 import { FONT } from '../systems/Dialog.js';
 import { consume, clearPresses } from '../systems/controls.js';
 import { state } from '../systems/state.js';
@@ -31,23 +34,52 @@ export default class PiezasScene extends Phaser.Scene {
 
     const found = state.piezas ?? [];
     const x = Math.round((W - WHEEL_SIZE) / 2);
+    this.imgs = [];
     for (const p of [...PIEZAS].sort((a, b) => layer(a.id) - layer(b.id))) {
-      const img = this.add.image(x, 18, `pieza-${p.id}`).setOrigin(0);
+      const img = this.add.image(x + CX, 18 + CY, `pieza-${p.id}`).setOrigin(CX / WHEEL_SIZE, CY / WHEEL_SIZE);
+      if (p.id !== 'base') this.imgs.push(img);
       if (!found.includes(p.id)) img.setTintFill(hex(C.titleBand));
       else if (p.id === this.nueva) this.reveal(img);
     }
 
     const style = { fontFamily: FONT, fontSize: '8px', color: C.white };
-    this.add.text(W / 2, 112, `${found.length} de ${PIEZAS.length} piezas`, style).setOrigin(0.5, 0);
+    const count = this.add.text(W / 2, 112, `${found.length} de ${PIEZAS.length} piezas`, style).setOrigin(0.5, 0);
     const nueva = PIEZAS.find((p) => p.id === this.nueva);
+    const complete = nueva && found.length === PIEZAS.length;
+    let label = null;
     if (nueva)
+      label =
       this.add
         .text(W / 2, 124, `¡Nueva: ${nueva.corto}!`, { ...style, color: C.gold, align: 'center', lineSpacing: 2, wordWrap: { width: W - 8 } })
         .setOrigin(0.5, 0);
 
     this.ready = false;
-    this.time.delayedCall(this.nueva ? 1200 : 250, () => (this.ready = true));
+    this.time.delayedCall(complete ? 4200 : this.nueva ? 1200 : 250, () => (this.ready = true));
+    if (complete) this.celebrate(W, count, label);
     this.cameras.main.fadeIn(250, 0, 0, 0);
+  }
+
+  // ¡La rueda completa! Da una vuelta, brilla y salen destellos.
+  celebrate(W, count, label) {
+    this.time.delayedCall(1200, () => {
+      this.tweens.add({ targets: this.imgs, angle: 360, duration: 1600, ease: 'Cubic.easeInOut' });
+      const cx = W / 2;
+      const cy = 18 + CY;
+      for (let k = 0; k < 24; k++)
+        this.time.delayedCall(k * 110, () => {
+          const a = Math.random() * Math.PI * 2;
+          const r = Phaser.Math.Between(30, 48);
+          const s = this.add.image(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 'destello');
+          this.tweens.add({ targets: s, alpha: 0, scale: 1.8, duration: 600, onComplete: () => s.destroy() });
+        });
+    });
+    this.time.delayedCall(2900, () => {
+      const flash = this.add.rectangle(0, 0, W, this.scale.height, hex(C.white)).setOrigin(0).setAlpha(0);
+      this.tweens.add({ targets: flash, alpha: 0.9, duration: 150, yoyo: true, onComplete: () => flash.destroy() });
+      count.setText('¡Al fin!').setColor(C.gold);
+      label?.setText('¡Completaste la rueda!');
+      this.tweens.add({ targets: count, scale: 1.25, duration: 200, yoyo: true, repeat: 2 });
+    });
   }
 
   // La pieza nueva empieza como sombra y aparece con un parpadeo.

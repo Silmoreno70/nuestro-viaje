@@ -14,6 +14,9 @@ import MotonetaScene from './scenes/MotonetaScene.js';
 import GloboScene from './scenes/GloboScene.js';
 import GloboJuegoScene from './scenes/GloboJuegoScene.js';
 import SnorkelScene from './scenes/SnorkelScene.js';
+import TrenScene from './scenes/TrenScene.js';
+import CarruselScene from './scenes/CarruselScene.js';
+import EstrellaScene from './scenes/EstrellaScene.js';
 
 async function start() {
   // La fuente tiene que estar lista antes de que Phaser dibuje texto.
@@ -35,7 +38,7 @@ async function start() {
     backgroundColor: '#000000',
     input: { keyboard: false },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    scene: [BootScene, TitleScene, WorldScene, TazaScene, PiezasScene, ViajeScene, ColumpioScene, OaxacaScene, MotonetaScene, GloboScene, GloboJuegoScene, SnorkelScene],
+    scene: [BootScene, TitleScene, WorldScene, TazaScene, PiezasScene, ViajeScene, ColumpioScene, OaxacaScene, MotonetaScene, GloboScene, GloboJuegoScene, SnorkelScene, TrenScene, CarruselScene, EstrellaScene],
   });
 
   // Solo en desarrollo: deja el juego a mano en la consola del navegador para depurar.

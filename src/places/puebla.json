@@ -1,0 +1,102 @@
+{
+  "id": "puebla",
+  "nombre": "Puebla",
+  "_nota": "La zona de la Estrella de Puebla, simplificada: el parque con andadores, el carrusel a la izquierda y, al fondo, la base donde se coloca la rueda armada (objeto 'estrella'). Solo se llega en el tren (tren-puebla en src/data/transportes.json).",
+  "mapa": [
+    "TTTTTTTTTTTTTTTTTTTT",
+    "TT................TT",
+    "T..................T",
+    "T..*............*..T",
+    "T..................T",
+    "T......PPPPPP......T",
+    "T......PPPPPP......T",
+    "T......PPPPPP......T",
+    "T..L..PPPPPPPP..L..T",
+    "T*....PPPPPPPP....*T",
+    "T.....B..PP..B.....T",
+    "T.........PP.......T",
+    "T.........PP.......T",
+    "T.PPPPPPPPPPPPPPP..T",
+    "T*.......PP......*.T",
+    "T..T.....PP.....T..T",
+    "T...L....PP....L...T",
+    "T*.......PP.......*T",
+    "T........PP........T",
+    "TTTTTTTTTPPTTTTTTTTT"
+  ],
+  "inicio": {
+    "x": 9,
+    "y": 18,
+    "dir": "arriba"
+  },
+  "descripciones": {
+    "T": [
+      "Árboles del parque."
+    ],
+    "B": [
+      "Una banca para ver la Estrella."
+    ],
+    "L": [
+      "Un farol del parque."
+    ],
+    "*": [
+      "Flores de colores."
+    ]
+  },
+  "companero": [
+    "¡Ya estamos en Puebla!",
+    "Falta lo más importante: la Estrella."
+  ],
+  "objetos": [
+    {
+      "tipo": "estrella",
+      "id": "estrella",
+      "x": 7,
+      "y": 6,
+      "falta": [
+        "Aquí debería estar la Estrella de Puebla...",
+        "Falta armar la rueda."
+      ],
+      "colocar": [
+        "Aquí debería estar la Estrella de Puebla...",
+        "¿Colocamos aquí la rueda?"
+      ],
+      "puesta": [
+        "¡La Estrella de Puebla!",
+        "Una de las ruedas de la fortuna más grandes del mundo."
+      ],
+      "subir": [
+        "¿Nos subimos a la Estrella?"
+      ],
+      "final": {
+        "_nota": "La escena final (EstrellaScene). 'mensaje': un cuadro por frase. 'continuara': lo último que se ve.",
+        "subir": [
+          "Nos subimos a la Estrella...",
+          "Desde arriba se ve toda la ciudad."
+        ],
+        "mensaje": [
+          "Te amo, gracias por pasar un año más conmigo.",
+          "Espero seguir teniendo viajes y momentos inolvidables contigo.",
+          "Hagamos que esta aventura siga teniendo más lugares y más recuerdos.",
+          "Te amo.",
+          "Sigamos viajando y conociendo el mundo."
+        ],
+        "continuara": "Continuará..."
+      }
+    },
+    {
+      "tipo": "carrusel",
+      "id": "carrusel",
+      "x": 2,
+      "y": 10,
+      "subir": [
+        "Un carrusel junto a la Estrella.",
+        "¿Nos subimos?"
+      ],
+      "dialogo": [
+        "¡Vueltas y vueltas en los caballitos!",
+        "También nos subimos aquí."
+      ]
+    }
+  ]
+}
