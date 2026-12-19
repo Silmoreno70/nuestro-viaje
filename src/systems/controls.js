@@ -25,10 +25,15 @@ const pressed = new Set(); // pulsaciones pendientes de leer
 export function press(name) {
   if (DIRECTIONS.includes(name)) {
     if (held.has(name)) return;
-    held.add(name);
     order.push(name);
   }
+  held.add(name);
   pressed.add(name);
+}
+
+/** true mientras ese botón (o dirección) siga presionado. */
+export function isHeld(name) {
+  return held.has(name);
 }
 
 export function release(name) {

@@ -24,7 +24,7 @@ referencias/     fotos y vistas satelitales en las que se basa cada mapa
   data/textos.json  textos generales (lo que dice él, caminos cerrados)
   data/piezas.json  las piezas de la rueda y en qué lugar va cada una
   art/           arte provisional dibujado con código + paleta de colores
-  scenes/        pantalla de título, mundo, taza, rueda, viaje en van, columpio, viaje a Oaxaca (con el atardecer y el regreso) y motoneta
+  scenes/        pantalla de título, mundo, taza, rueda, viaje en van, columpio, viaje a Oaxaca (con la chancla, el atardecer y el regreso), motoneta, viaje en globo, su minijuego y el snorkel
   systems/       controles, diálogos y guardado
 ```
 
@@ -168,18 +168,20 @@ Sube la carpeta `dist/` a GitHub Pages o Netlify y comparte el link.
 | Cuarto 1 | Museo del Calendario: en una vitrina del cuarto del frente a la derecha. |
 | Cuarto 2 | Taller de cerámica: en las repisas del taller azul. |
 | Cuarto 3 | Sierra de Querétaro: debajo de una piedra, entrando por los matorrales falsos a media subida. |
-| Asientos | Isla del Coral (cuando exista). |
+| Asientos | Isla del Coral: se encuentran haciendo snorkel, al final del viaje en globo. |
 | Cuarto 4 | Zicatela: se gana en el juego de la motoneta al llegar (juntando 10 conchas o llegando a la meta). |
 
 ## Los transportes
 
 `src/data/transportes.json` dice qué piezas pide cada transporte (`requiere`) y a dónde lleva (`destino`). Al juntarlas, la van llega manejando al Jardín Guerrero; si ella está en otro lugar, se oye el claxon (`aviso`) y la llegada se ve al entrar al jardín. Textos: `llegada`, `subir` (la pregunta Sí/No), `camino` (durante el viaje), `curvas` (en la carretera de la sierra), `fin` y `finPendiente` (si el destino todavía no existe).
 
-Un transporte con `"escena"` usa otra escena de viaje. El de Oaxaca (`avion-oaxaca`, `"escena": "Oaxaca"`) pide las piezas del centro y la de la Sierra: al encontrar la de la Sierra se avisa que hay que regresar a Querétaro, y en el jardín llega el autobús. El viaje: autobús al aeropuerto de la Ciudad de México (`autobus`), su primer vuelo con turbulencias ligeras (`avion`, `turbulencia`, `aterrizaje`) y el mar de Puerto Escondido con delfines (`delfines`). Cuando exista la Isla del Coral se puede agregar `asientos` a su `requiere`.
+Un transporte con `"escena"` usa otra escena de viaje. El de Oaxaca (`avion-oaxaca`, `"escena": "Oaxaca"`) pide las piezas del centro y la de la Sierra: al encontrar la de la Sierra se avisa que hay que regresar a Querétaro, y en el jardín llega el autobús. El viaje: autobús al aeropuerto de la Ciudad de México (`autobus`), su primer vuelo con turbulencias ligeras (`avion`, `turbulencia`, `aterrizaje`) y el mar de Puerto Escondido con delfines (`delfines`), y un paseo por la playa donde una ola se lleva la chancla de ella (`chancla`, `chanclaMar`).
 
 Al llegar a Zicatela, después de los delfines, se juega **el juego de la motoneta** (campo `motoneta` de `avion-oaxaca`) mientras falte su `pieza`: la carretera avanza sola, se esquivan los coches (los dos carriles de la izquierda vienen de frente) y se gana juntando `conchas` o llegando a la meta. Con 3 choques se pierde y pregunta si intentarlo otra vez. Textos: `intro`, `gana`, `pierde`.
 
 Después (se gane, se pierda o ya se tenga la pieza) viene **el paseo en la motoneta por la costera al atardecer**, de lado: el sol se mete en el mar, palmeras a contraluz y gaviotas (`atardecer`). Luego **el regreso al avión**: llegan en la motoneta a la pista, se suben (`vuelta`) y el avión despega ya de noche; `fin` se dice volando, y el viaje termina de vuelta en el jardín (el `destino` de este transporte solo lleva `nombre`, para el letrero de llegada). El arte está en `src/art/atardecer.js`.
+
+**El viaje en globo** (`globo-nayarit`, `"escena": "Globo"`) pide las cinco piezas de los cuartos y la base. Al juntarlas llega otro autobús al jardín y el de Oaxaca se va (el objeto van acepta `"seVaCon": "<id de transporte>"`: deja de verse cuando ese transporte llega). El viaje: autobús al acueducto (`autobus`), el globo amarrado que sube y baja (`globo`, `amarrado`) hasta que se suelta la cuerda, el minijuego de volar hasta Nayarit esquivando aves (`juego`: `intro`, `gana`, `pierde` y, si se quiere, `pieza`; se sube manteniendo A o ↑), el globo baja en la playa de Nayarit (`nayarit`), la lancha con ballenas (`lancha`, `ballenas`), la llegada a la Isla del Coral (`isla`) y **el snorkel** (`snorkel`), mientras falten los asientos: bajo el agua, con peces y corales, se nada con las flechas (↓ para sumergirse; hay que salir a respirar) y en los brillos de la arena se busca con A. Los textos de lo que hay en cada brillo están en `snorkel.hallazgos`; los asientos están en el último. Al final, `fin`. Escenas: `GloboScene` (reutiliza `OaxacaScene`), `GloboJuegoScene` y `SnorkelScene`; arte en `src/art/globo.js` y `src/art/snorkel.js`.
 
 Un transporte con `"regreso": true` (como `van-centro`, estacionada en la Sierra) no necesita piezas: el viaje va del bosque a la ciudad, sin curvas, y deja a los dos junto a la van del jardín.
 
@@ -188,3 +190,5 @@ Un transporte con `"regreso": true` (como `van-centro`, estacionada en la Sierra
 - Arte definitivo: tileset y sprites de nosotros dos (hoy son provisionales, dibujados con código).
 - Música y efectos de sonido.
 - Los demás lugares del recorrido.
+- El tren a Puebla, el final.
+- Viaje en van a la Sierra: un eventito de la van descompuesta durante la subida (pasó en el viaje real; por eso no llegamos al amanecer).

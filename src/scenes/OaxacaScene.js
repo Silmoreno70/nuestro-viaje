@@ -3,7 +3,8 @@
 // 2. El avión, su primer vuelo: despegue, nubes y aterrizaje junto al mar, con turbulencias
 //    ligeras (tironcitos de pantalla y el avión que se mece un poco).
 // 3. Llegando a Puerto Escondido: el mar con delfines saltando; luego el juego de la motoneta
-//    (MotonetaScene) mientras falte su pieza.
+//    (MotonetaScene) mientras falte su pieza. Antes, un paseo por la playa: la chancla que se
+//    llevó el mar.
 // 4. Un paseo en la motoneta por la costera, de lado, al atardecer.
 // 5. De regreso al avión: los dos llegan en la motoneta y el avión despega ya de noche.
 import Phaser from 'phaser';
@@ -25,8 +26,8 @@ const RUNWAY_Y = 92;
 const hex = (c) => Phaser.Display.Color.HexStringToColor(c).color;
 
 export default class OaxacaScene extends Phaser.Scene {
-  constructor() {
-    super('Oaxaca');
+  constructor(key = 'Oaxaca') {
+    super(key); // GloboScene reutiliza esta escena con otra clave
   }
 
   init(data) {
@@ -257,8 +258,87 @@ export default class OaxacaScene extends Phaser.Scene {
 
     // primero se ven los delfines un rato; luego los textos, la motoneta y el atardecer
     this.time.delayedCall(3800, () =>
-      this.say(this.t.delfines ?? ['¡Mira, delfines!'], () => this.time.delayedCall(1200, () => this.scooterThen(() => this.nextLeg(this.sunsetLeg)))),
+      this.say(this.t.delfines ?? ['¡Mira, delfines!'], () => this.time.delayedCall(1200, () => this.nextLeg(this.beachLeg))),
     );
+  }
+
+  // ---------- La chancla ----------
+
+  // Paseo por la playa: él intenta lavar la chancla de ella en el mar... y una ola se la lleva.
+  beachLeg() {
+    const SEA = 30; // todo arriba del cuadro de diálogo (y 98)
+    const SHORE = 64;
+    this.sky([[C.sky, 0, SEA], [C.waterLight, SEA - 6, 6]]);
+    this.keep(this.add.image(126, 14, 'sol'));
+    this.keep(this.add.rectangle(0, SEA, W, SHORE - SEA, hex(C.mar)).setOrigin(0));
+    this.keep(this.add.rectangle(0, SEA, W, 6, hex(C.marDark)).setOrigin(0));
+    this.sea = [38, 48, 57].map((y, i) => this.strip(y, 8, 'olas', 0, 0.5 + i * 0.15));
+    this.keep(this.add.rectangle(0, SHORE, W, H - SHORE, hex(C.arena)).setOrigin(0));
+    this.keep(this.add.rectangle(0, SHORE, W, 10, hex(C.arenaDark)).setOrigin(0)); // arena mojada
+    this.foam = this.strip(SHORE - 4, 8, 'olas', 0);
+    this.keep(this.add.image(W + 6, H, 'palmera').setOrigin(1, 1).setFlipX(true).setDepth(6));
+    this.drift = true;
+    // la ola que sube por la arena
+    const wave = this.keep(this.add.rectangle(0, SHORE - 2, W, 18, hex(C.marLight)).setOrigin(0).setAlpha(0.85).setScale(1, 0).setDepth(1));
+    const waveEdge = this.keep(this.add.rectangle(0, SHORE - 2, W, 2, hex(C.white)).setOrigin(0).setDepth(1).setVisible(false));
+
+    const ella = this.keep(this.add.sprite(-12, 94, 'ella', 'side0').setOrigin(0.5, 1).setDepth(3));
+    const el = this.keep(this.add.sprite(-30, 94, 'el', 'side0').setOrigin(0.5, 1).setDepth(3));
+    this.cameras.main.fadeIn(500, 0, 0, 0);
+    this.walk(ella, 'side', { x: 82 }, 2200);
+    this.walk(el, 'side', { x: 62 }, 2200);
+    this.time.delayedCall(2500, () =>
+      this.say(this.t.chancla ?? ['Ella quería lavar su chancla...', 'Yo me ofrecí a lavarla en el mar.'], () => {
+        ella.setFrame('side0').setFlipX(true); // lo mira
+        this.walk(el, 'up', { y: SHORE + 12 }, 900);
+        this.time.delayedCall(1000, () => {
+          const sandal = this.keep(this.add.image(el.x + 4, SHORE + 8, 'chancla').setDepth(2));
+          this.tweens.add({ targets: sandal, x: sandal.x - 3, duration: 160, yoyo: true, repeat: 3 }); // la talla
+          this.time.delayedCall(1100, () => {
+            // ¡la ola!
+            waveEdge.setVisible(true);
+            this.tweens.add({
+              targets: wave,
+              scaleY: 1,
+              duration: 600,
+              ease: 'Sine.easeOut',
+              yoyo: true,
+              hold: 250,
+              onUpdate: () => waveEdge.setY(SHORE - 2 + 18 * wave.scaleY),
+            });
+            this.time.delayedCall(850, () => {
+              this.tweens.add({ targets: sandal, y: SEA + 18, x: sandal.x + 26, scale: 0.6, duration: 2600, ease: 'Sine.easeOut' });
+              this.tweens.add({ targets: sandal, angle: 25, duration: 400, yoyo: true, repeat: 5 });
+              this.tweens.add({ targets: sandal, alpha: 0, duration: 600, delay: 2400 });
+            });
+            this.time.delayedCall(1500, () => {
+              waveEdge.setVisible(false);
+              el.setFrame('down0');
+              this.tweens.add({ targets: el, y: el.y - 4, duration: 120, yoyo: true, repeat: 1 }); // brinca del susto
+              this.say(this.t.chanclaMar ?? ['¡Una ola se la llevó!', 'Adiós, chancla...'], () =>
+                this.time.delayedCall(600, () => this.scooterThen(() => this.nextLeg(this.sunsetLeg))),
+              );
+            });
+          });
+        });
+      }),
+    );
+  }
+
+  // Camina un personaje hasta un punto, alternando los pasos ('side' o 'up').
+  walk(sprite, view, to, ms) {
+    sprite.setFlipX(view === 'side' && to.x !== undefined && to.x < sprite.x);
+    let n = 0;
+    const steps = this.time.addEvent({
+      delay: 130,
+      loop: true,
+      callback: () => sprite.active && sprite.setFrame(`${view}${++n % 2 ? 1 : 2}`),
+    });
+    this.tweens.add({ targets: sprite, ...to, duration: ms });
+    this.time.delayedCall(ms, () => {
+      steps.remove();
+      if (sprite.active) sprite.setFrame(`${view}0`);
+    });
   }
 
   // Ya en Zicatela: el juego de la motoneta, mientras falte su pieza de la rueda.

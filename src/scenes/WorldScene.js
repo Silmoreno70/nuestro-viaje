@@ -137,8 +137,10 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   // La van solo está (se ve y estorba) si ya llegó; con "siempre" está desde el principio.
+  // Con "seVaCon" se va (deja de verse) cuando llega el transporte con ese id.
   parkVan(obj) {
-    const here = Boolean(obj.siempre) || state.vistos.includes(`${obj.transporte}:llego`);
+    const gone = obj.seVaCon && state.vistos.includes(`${obj.seVaCon}:llego`);
+    const here = !gone && (Boolean(obj.siempre) || state.vistos.includes(`${obj.transporte}:llego`));
     obj.image
       ?.setOrigin(0.5)
       .setPosition((obj.x + obj.w / 2) * TILE, (obj.y + obj.h / 2) * TILE)
@@ -151,6 +153,11 @@ export default class WorldScene extends Phaser.Scene {
   // La van llega manejando por la "ruta" del objeto (casillas por las que pasa) y se estaciona.
   playVanArrival(t, obj) {
     this.busy = true;
+    // el que estaba estacionado en su lugar se va
+    for (const old of this.objects.filter((o) => o.tipo === 'van' && o.seVaCon === t.id && o.image?.visible)) {
+      old.solido = false;
+      this.tweens.add({ targets: old.image, alpha: 0, duration: 500, onComplete: () => old.image.setVisible(false).setAlpha(1) });
+    }
     const img = obj.image;
     const pts = (obj.ruta ?? [[obj.x, obj.y + 0.5]]).map(([x, y]) => ({ x: (x + 0.5) * TILE, y: (y + 0.5) * TILE }));
     const heading = (a, b) => Phaser.Math.RadToDeg(Math.atan2(b.y - a.y, b.x - a.x)) + 90;
@@ -425,7 +432,8 @@ export default class WorldScene extends Phaser.Scene {
       return this.say(this.place.companero ?? TEXTOS.companero);
     }
 
-    const obj = this.objectAt(fx, fy) ?? this.objectAt(p.tx, p.ty, (o) => o.tipo === 'recuerdo');
+    const present = (o) => o.tipo !== 'van' || o.solido; // una van que todavía no llega no se ve ni se le habla
+    const obj = this.objectAt(fx, fy, present) ?? this.objectAt(p.tx, p.ty, (o) => o.tipo === 'recuerdo');
     if (obj) return this.readObject(obj);
 
     const desc = this.place.descripciones?.[this.letters[fy]?.[fx]];

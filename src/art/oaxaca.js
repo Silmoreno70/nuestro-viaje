@@ -258,7 +258,19 @@ function sun(scene) {
   g.toTexture(scene, 'sol');
 }
 
+// La chancla de ella (la que se llevó el mar).
+function sandal(scene) {
+  const g = pixelGrid(10, 6);
+  g.rect(1, 3, 8, 2, C.flowerA);
+  g.rect(3, 1, 4, 1, C.white);
+  g.set(3, 2, C.white);
+  g.set(6, 2, C.white);
+  g.outline(C.outline);
+  g.toTexture(scene, 'chancla');
+}
+
 export function makeOaxacaTextures(scene) {
+  sandal(scene);
   busSide(scene);
   busTop(scene);
   cdmx(scene);

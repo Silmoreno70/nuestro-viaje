@@ -120,7 +120,10 @@
       "y": 17,
       "dialogo": [
         "Aquí nos conocimos.",
-        "(Escribe aquí cómo fue ese día: qué pasó, qué nos dijimos, qué sentimos.)"
+        "Cuando te vi aquí en el Jardín Guerrero, me pareciste muy guapa, muy atractiva.",
+        "Mientras comíamos en el restaurante, me pareciste muy divertida.",
+        "La verdad, en ese momento pensé que quizás no habría una segunda cita...",
+        "Pero decidí simplemente disfrutarlo y esperar lo mejor."
       ]
     },
     {
@@ -156,6 +159,30 @@
     {
       "tipo": "van",
       "transporte": "avion-oaxaca",
+      "seVaCon": "globo-nayarit",
+      "sprite": "autobus-arriba",
+      "h": 3,
+      "x": 6,
+      "y": 9,
+      "ruta": [
+        [
+          -2,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          6,
+          10
+        ]
+      ],
+      "_nota": "El autobús al aeropuerto: entra por la calle de arriba desde la izquierda, baja por la calle del oeste y se estaciona aquí."
+    },
+    {
+      "tipo": "van",
+      "transporte": "globo-nayarit",
       "sprite": "autobus-arriba",
       "h": 3,
       "x": 6,

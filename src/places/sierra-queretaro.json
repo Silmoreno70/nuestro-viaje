@@ -116,7 +116,8 @@
       "y": 15,
       "dialogo": [
         "A media subida.",
-        "(Escribe aquí algo de la subida: la neblina, el cansancio, de qué platicamos.)"
+        "La subida está bastante pesadita...",
+        "pero platicamos que iba a valer la pena llegar arriba."
       ]
     },
     {
@@ -148,7 +149,9 @@
         "Desde aquí se ve todo el mar de nubes."
       ],
       "dialogo": [
-        "(Escribe aquí lo que sentiste en el columpio, arriba de las nubes.)"
+        "Se siente un poco de vértigo por la altura...",
+        "pero es muy disfrutable.",
+        "Hace bastante frío... pero con el cafecito que traíamos, se está muy bien."
       ],
       "_nota": "Abre la escena del columpio (ver ColumpioScene). 'antes' se dice al sentarse; 'dialogo' después de impulsarse un poco."
     },

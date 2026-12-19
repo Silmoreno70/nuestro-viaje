@@ -133,6 +133,13 @@ export const C = {
   concha: '#f6a99a', // conchas del juego de la motoneta
   conchaDark: '#cf6a63',
   conchaLight: '#ffe3d8',
+  // Viaje en globo a Nayarit y lancha a la Isla del Coral
+  ave: '#3d3a4f',
+  aveLight: '#6b6680',
+  ballena: '#3f5a7a',
+  ballenaDark: '#2c405a',
+  ballenaLight: '#9fb4c9',
+  coral: '#f07a6a',
   // Atardecer en la costera de Zicatela
   tarde1: '#2e2350',
   tarde2: '#5b3270',

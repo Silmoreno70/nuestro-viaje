@@ -29,7 +29,11 @@
       "¿Subimos?"
     ],
     "camino": [
-      "(Escribe aquí algo del camino a la Sierra: la música, la plática, el paisaje.)"
+      "Un día nos dio la loquera de venir a la Sierra...",
+      "porque aquí hay un amanecer muy bonito.",
+      "Por las dificultades del camino no llegamos a tiempo.",
+      "Fue muy divertido y muy bonito... pero nos faltó el mar de nubes, que es lo más bonito.",
+      "Es un viaje que tenemos pendiente de volver a hacer."
     ],
     "curvas": [
       "¡Cuántas curvas! Ya casi llegamos."
@@ -40,7 +44,8 @@
     "finPendiente": [
       "Llegamos a la Sierra de Querétaro.",
       "La Sierra todavía está en construcción... ¡pronto podremos explorarla!"
-    ]
+    ],
+    "_pendiente": "Pendiente: en el viaje real, la van se descompuso durante la subida a la Sierra (por eso no llegamos al amanecer). Agregar un eventito en el viaje para recordarlo."
   },
   {
     "id": "van-centro",
@@ -67,7 +72,7 @@
   {
     "id": "avion-oaxaca",
     "escena": "Oaxaca",
-    "_nota": "Al juntar las piezas de 'requiere' (las del centro y la de la Sierra) llega el autobús al Jardín Guerrero. El viaje: autobús al aeropuerto de la Ciudad de México, avión a Oaxaca (su primer vuelo, con turbulencias ligeras), el mar de Puerto Escondido con delfines, el juego de la motoneta (mientras falte su pieza), el paseo en motoneta por la costera al atardecer ('atardecer') y el regreso al avión ('vuelta'); 'fin' se dice ya volando de noche. Cuando exista la Isla del Coral, se puede agregar 'asientos' a 'requiere'.",
+    "_nota": "Al juntar las piezas de 'requiere' (las del centro y la de la Sierra) llega el autobús al Jardín Guerrero. El viaje: autobús al aeropuerto de la Ciudad de México, avión a Oaxaca (su primer vuelo, con turbulencias ligeras), el mar de Puerto Escondido con delfines, el paseo por la playa donde el mar se lleva la chancla ('chancla', 'chanclaMar'), el juego de la motoneta (mientras falte su pieza), el paseo en motoneta por la costera al atardecer ('atardecer') y el regreso al avión ('vuelta'); 'fin' se dice ya volando de noche. Cuando exista la Isla del Coral, se puede agregar 'asientos' a 'requiere'.",
     "requiere": [
       "base",
       "cuarto-1",
@@ -105,6 +110,14 @@
     "delfines": [
       "¡Mira, delfines!"
     ],
+    "chancla": [
+      "Un paseo por la playa...",
+      "Ella quería lavar su chancla, y yo me ofrecí a lavarla en el mar."
+    ],
+    "chanclaMar": [
+      "¡Una ola se la llevó!",
+      "Adiós, chancla..."
+    ],
     "motoneta": {
       "_nota": "El juego de la motoneta al llegar a Zicatela (se juega mientras falte la pieza). 'conchas' es cuántas hay que juntar; también se gana llegando a la meta.",
       "pieza": "cuarto-4",
@@ -131,6 +144,109 @@
     ],
     "fin": [
       "De vuelta a Querétaro... ¡qué viaje!"
+    ]
+  },
+  {
+    "id": "globo-nayarit",
+    "escena": "Globo",
+    "_nota": "Al juntar las piezas de 'requiere' (ya con el último cuarto, de Zicatela) llega otro autobús al Jardín Guerrero y el de Oaxaca se va. El viaje: autobús al acueducto ('autobus'), el globo amarrado ('globo', 'amarrado'), el minijuego de volar hasta Nayarit esquivando aves ('juego'), el globo baja en la playa de Nayarit ('nayarit'), la lancha con ballenas ('lancha', 'ballenas') la Isla del Coral ('isla'), el snorkel donde se buscan los asientos ('snorkel') y 'fin' al terminar.",
+    "requiere": [
+      "base",
+      "cuarto-1",
+      "cuarto-2",
+      "cuarto-3",
+      "cuarto-4"
+    ],
+    "destino": {
+      "nombre": "Nayarit"
+    },
+    "aviso": [
+      "¡Ya tenemos el último cuarto de la rueda!",
+      "Hay que ir al jardín: ahí nos espera otro autobús."
+    ],
+    "llegada": [
+      "¡Llegó otro autobús!",
+      "Este nos lleva al acueducto... donde nos espera un globo aerostático."
+    ],
+    "subir": [
+      "El autobús al acueducto, donde está el globo.",
+      "¿Subimos?"
+    ],
+    "autobus": [
+      "Rumbo al acueducto, a subirnos a un globo."
+    ],
+    "globo": [
+      "¡Ahí está el globo, junto al acueducto!",
+      "Nos subimos a la canastilla..."
+    ],
+    "amarrado": [
+      "El globo estaba amarrado: solo subía y bajaba en el mismo lugar...",
+      "Pero aquí... ¡soltamos la cuerda y nos vamos hasta Nayarit!"
+    ],
+    "juego": {
+      "_nota": "El minijuego del globo (GloboJuegoScene). Con 'pieza' se gana esa pieza al llegar; sin ella solo es parte del viaje.",
+      "intro": [
+        "¡Volando hacia Nayarit!",
+        "Mantén A para calentar el aire y subir; suéltalo para bajar.",
+        "Esquiva las aves... ¡y llega hasta Nayarit!"
+      ],
+      "gana": [
+        "¡Ya se ve el mar de Nayarit!"
+      ],
+      "pierde": [
+        "¡Ay! Demasiadas aves...",
+        "¿Lo intentamos otra vez?"
+      ]
+    },
+    "nayarit": [
+      "¡Llegamos a Nayarit!",
+      "De aquí, en lancha a la Isla del Coral."
+    ],
+    "lancha": [
+      "En lancha, rumbo a la Isla del Coral..."
+    ],
+    "ballenas": [
+      "¡Mira, ballenas!",
+      "Nos quedamos viéndolas un buen rato."
+    ],
+    "isla": [
+      "¡Llegamos a la Isla del Coral!",
+      "Aquí hicimos snorkel... ¡vamos al agua!"
+    ],
+    "snorkel": {
+      "_nota": "El snorkel en la Isla del Coral (SnorkelScene). Se juega mientras falte 'pieza'. 'hallazgos' son los textos de lo que hay en cada brillo de la arena (los asientos están en el último).",
+      "pieza": "asientos",
+      "intro": [
+        "Nos pusimos el visor y el snórkel...",
+        "Vimos muchos peces y corales.",
+        "Flechas para nadar; ↓ para sumergirte. Hay que salir a respirar.",
+        "Si ves un brillo en la arena, acércate y presiona A para buscar."
+      ],
+      "hallazgos": {
+        "concha": [
+          "Una concha muy bonita...",
+          "pero no es la pieza."
+        ],
+        "cangrejo": [
+          "¡Un cangrejo!",
+          "Se fue corriendo de lado."
+        ],
+        "chancla": [
+          "¿Una chancla?...",
+          "¿Será la que se llevó el mar en Zicatela?"
+        ],
+        "estrella": [
+          "Una estrella de mar.",
+          "Aquí no está la pieza."
+        ]
+      },
+      "gana": [
+        "¡Ya tenemos todas las piezas de la rueda!"
+      ]
+    },
+    "fin": [
+      "Qué día: el globo, las ballenas, el snorkel...",
+      "De vuelta a casa."
     ]
   }
 ]

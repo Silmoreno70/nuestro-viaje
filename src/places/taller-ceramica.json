@@ -96,14 +96,21 @@
       "pregunta": "¿Puedo ser tu novio?",
       "si": [
         "¡Sí!",
-        "(Escribe aquí lo que pasó después del sí.)"
+        "Ya llevaba tiempo pensando en pedirte que fueras mi novia... pero no sabía cómo.",
+        "Un día encontré lo de las tazas y se me ocurrió algo más divertido:",
+        "que tú terminaras el dibujo... y que al completarlo decidieras si podía ser tu novio.",
+        "Lo estuve planeando un par de semanas.",
+        "Y ese día estuve nerviosísimo todo el tiempo: hacía como que pintaba otro dibujo...",
+        "para que no sospecharas que estaba escribiendo el letrero para pedírtelo.",
+        "Y cuando me dijiste que sí... me sentí muy feliz, muy contento."
       ],
       "no": [
         "La taza tiembla un poquito...",
         "¿Lo piensas otra vez?"
       ],
       "despues": [
-        "La taza que pintaste cuando dijiste que sí."
+        "La taza que pintaste cuando dijiste que sí.",
+        "Una taza que atesoramos mucho."
       ],
       "_nota": "La taza redonda: de un lado un globo aerostático con la lona de cuadros de colores (ella lo pinta); del otro, un gato que sostiene el letrero con las casillas Sí y No; el asa es la cola del gato. \"mensaje\" va en el letrero: hasta 3 renglones de 8 letras."
     },
