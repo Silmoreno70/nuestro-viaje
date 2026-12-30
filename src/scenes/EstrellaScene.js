@@ -6,7 +6,7 @@ import Phaser from 'phaser';
 import { C } from '../art/palette.js';
 import { playMusic, playSfx } from '../music/index.js';
 import { buildEstrella } from './estrella.js';
-import Dialog, { FONT } from '../systems/Dialog.js';
+import Dialog, { FONT, parpadear } from '../systems/Dialog.js';
 import { consume, clearPresses } from '../systems/controls.js';
 
 const W = 160;
@@ -115,7 +115,7 @@ export default class EstrellaScene extends Phaser.Scene {
         .setOrigin(0.5)
         .setDepth(51);
       this.msgArrow = this.add.triangle(W - 11, 134, 0, 0, 6, 0, 3, 3, hex(C.gold)).setDepth(51);
-      this.tweens.add({ targets: this.msgArrow, alpha: 0, duration: 400, yoyo: true, repeat: -1, ease: 'Stepped' });
+      parpadear(this, this.msgArrow);
     }
     this.msg.setText(lines[i]).setAlpha(0);
     this.msgArrow.setVisible(false);
@@ -129,7 +129,8 @@ export default class EstrellaScene extends Phaser.Scene {
 
   showEnd() {
     this.mode = 'end';
-    this.tweens.add({ targets: [this.msg, this.msgArrow], alpha: 0, duration: 500 });
+    this.msgArrow.setVisible(false);
+    this.tweens.add({ targets: this.msg, alpha: 0, duration: 500 });
     const end = this.add
       .text(W / 2, 118, this.cfg.continuara ?? 'Continuará...', { fontFamily: FONT, fontSize: '8px', color: C.gold })
       .setOrigin(0.5)

@@ -9,6 +9,11 @@ const LINES = 3;
 const BOX_H = 46;
 const CHAR_MS = 28;
 
+/** Parpadeo de golpe (sin desvanecer): `visible` ms encendido, `apagado` ms escondido. */
+export function parpadear(scene, target, visible = 700, apagado = 400) {
+  scene.tweens.add({ targets: target, alpha: 0, duration: 1, delay: visible, hold: apagado, yoyo: true, repeatDelay: visible, repeat: -1 });
+}
+
 function wrap(text) {
   const lines = [];
   let cur = '';
@@ -62,7 +67,7 @@ export default class Dialog {
     this.arrow
       .fillStyle(Phaser.Display.Color.HexStringToColor(C.outline).color)
       .fillTriangle(W - 13, H - 9, W - 7, H - 9, W - 10, H - 6);
-    scene.tweens.add({ targets: this.arrow, alpha: 0, duration: 400, yoyo: true, repeat: -1, ease: 'Stepped' });
+    parpadear(scene, this.arrow);
 
     this.setVisible(false);
   }

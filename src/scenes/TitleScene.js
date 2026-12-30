@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
-import { FONT } from '../systems/Dialog.js';
+import { FONT, parpadear } from '../systems/Dialog.js';
 import { consume, clearPresses } from '../systems/controls.js';
 import { loadSave, newGame, continueGame } from '../systems/state.js';
 import { musicReady, playMusic, playSfx } from '../music/index.js';
@@ -48,7 +48,7 @@ export default class TitleScene extends Phaser.Scene {
     if (this.waiting) {
       [...this.optionTexts, this.cursor].forEach((o) => o.setVisible(false));
       this.prompt = this.add.text(W / 2, 91, 'Presiona A', { fontFamily: FONT, fontSize: '8px', color: C.white }).setOrigin(0.5, 0);
-      this.tweens.add({ targets: this.prompt, alpha: 0, duration: 600, yoyo: true, repeat: -1, ease: 'Stepped' });
+      parpadear(this, this.prompt, 1000, 500);
     }
 
     this.cameras.main.fadeIn(300, 0, 0, 0);
