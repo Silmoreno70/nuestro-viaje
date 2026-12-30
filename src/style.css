@@ -117,9 +117,11 @@ body {
 }
 
 .cruceta {
+  --brazo: 42px; /* lado de cada flecha */
   position: relative;
-  width: 126px;
-  height: 126px;
+  flex-shrink: 0;
+  width: calc(var(--brazo) * 3);
+  height: calc(var(--brazo) * 3);
   touch-action: none;
   cursor: pointer;
 }
@@ -127,8 +129,8 @@ body {
 .cruceta button,
 .cruceta .centro {
   position: absolute;
-  width: 42px;
-  height: 42px;
+  width: var(--brazo);
+  height: var(--brazo);
   padding: 0;
   border: none;
   background: var(--boton);
@@ -136,28 +138,29 @@ body {
 }
 
 .cruceta .arriba {
-  left: 42px;
+  left: var(--brazo);
   top: 0;
   border-radius: 6px 6px 0 0;
 }
 .cruceta .abajo {
-  left: 42px;
+  left: var(--brazo);
   bottom: 0;
   border-radius: 0 0 6px 6px;
 }
 .cruceta .izquierda {
   left: 0;
-  top: 42px;
+  top: var(--brazo);
   border-radius: 6px 0 0 6px;
 }
 .cruceta .derecha {
   right: 0;
-  top: 42px;
+  top: var(--brazo);
   border-radius: 0 6px 6px 0;
 }
 .cruceta .centro {
-  left: 42px;
-  top: 42px;
+  left: var(--brazo);
+  top: var(--brazo);
+  box-shadow: 0 0 0 1px var(--boton); /* tapa la rayita entre las piezas cuando la medida no es exacta */
 }
 
 .cruceta.activo-up .arriba,
@@ -211,6 +214,25 @@ body {
   .ayuda {
     display: none;
   }
+
+  /* En el celular la cruceta crece lo que permitan el ancho (sin acercarse a B) y el alto de la pantalla. */
+  .cruceta {
+    --alto: 100vh;
+    --brazo: clamp(42px, min((100vw - 208px) / 3, (var(--alto) - 90vw - 56px) / 3), 60px);
+  }
+
+  /* y también responde si el dedo cae un poquito afuera */
+  .cruceta::before {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
+
+  @supports (height: 100dvh) {
+    .cruceta {
+      --alto: 100dvh;
+    }
+  }
 }
 
 /* ---------- Celular acostado: cruceta | pantalla | botones ---------- */
@@ -249,6 +271,7 @@ body {
   }
 
   .cruceta {
+    --brazo: clamp(42px, (100vw - 111vh - 215px) / 3, 56px);
     order: 1;
   }
 
