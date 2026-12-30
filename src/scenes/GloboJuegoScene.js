@@ -6,6 +6,7 @@
 //   cfg: { pieza, intro, gana, pierde } (ver "juego" en globo-nayarit, src/data/transportes.json)
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
+import { playMusic, playSfx } from '../music/index.js';
 import Dialog, { FONT } from '../systems/Dialog.js';
 import { consume, isHeld, clearPresses } from '../systems/controls.js';
 import { state, saveGame } from '../systems/state.js';
@@ -36,6 +37,7 @@ export default class GloboJuegoScene extends Phaser.Scene {
 
   create() {
     clearPresses();
+    playMusic('viaje');
     this.mode = 'intro';
     this.speed = 1.2;
     this.dist = 0;
@@ -96,6 +98,7 @@ export default class GloboJuegoScene extends Phaser.Scene {
     ['3', '2', '1', '¡Ya!'].forEach((s, i) =>
       this.time.delayedCall(i * 700, () => {
         this.bigText(s);
+        playSfx(i === 3 ? 'ya' : 'cuenta');
         if (i === 3) this.mode = 'play';
       }),
     );
@@ -113,6 +116,7 @@ export default class GloboJuegoScene extends Phaser.Scene {
 
   crash() {
     this.lives--;
+    playSfx('golpe');
     this.safeUntil = this.time.now + 1500;
     this.vy = 1;
     this.cameras.main.shake(180, 0.008);
@@ -123,6 +127,7 @@ export default class GloboJuegoScene extends Phaser.Scene {
 
   win() {
     this.mode = 'end';
+    playSfx('ganar', { baja: 1 });
     this.bigText('¡Nayarit!');
     this.birds.forEach((b) => this.tweens.add({ targets: b.img, y: -20, duration: 800 }));
     this.tweens.add({ targets: this, speed: 0.4, duration: 2000 });
@@ -141,6 +146,7 @@ export default class GloboJuegoScene extends Phaser.Scene {
 
   lose() {
     this.mode = 'end';
+    playSfx('perder', { baja: 1.3 });
     this.tweens.add({ targets: this, speed: 0, duration: 800 });
     this.time.delayedCall(1000, () =>
       this.say(

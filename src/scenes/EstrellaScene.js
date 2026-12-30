@@ -4,6 +4,7 @@
 //   cfg: { subir: [...], mensaje: [...], continuara: 'Continuará...' }
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
+import { playMusic, playSfx } from '../music/index.js';
 import { buildEstrella } from './estrella.js';
 import Dialog, { FONT } from '../systems/Dialog.js';
 import { consume, clearPresses } from '../systems/controls.js';
@@ -29,8 +30,11 @@ export default class EstrellaScene extends Phaser.Scene {
 
   create() {
     clearPresses();
+    playMusic('estrella');
     this.mode = 'intro';
     this.spin = 0;
+    this.panel = null; // si se suben otra vez, el recuadro del mensaje se hace de nuevo
+    this.endReady = false;
 
     // cielo de noche con estrellas y luna
     [['#141433', 0, 50], ['#1d1f4a', 50, 40], ['#2a2a5c', 90, 54]].forEach(([c, y, h]) => this.add.rectangle(0, y, W, h, hex(c)).setOrigin(0));
@@ -71,6 +75,7 @@ export default class EstrellaScene extends Phaser.Scene {
       ease: 'Sine.easeOut',
       onComplete: () => {
         rocket.destroy();
+        playSfx('cohete');
         const n = 20;
         const size = Phaser.Math.Between(18, 28);
         const inner = hex(Phaser.Utils.Array.GetRandom(COLORS));

@@ -2,6 +2,7 @@
 // Se abre con B desde el mundo, o sola cuando se encuentra una pieza nueva (data.nueva).
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
+import { playSfx } from '../music/index.js';
 import { WHEEL_SIZE } from '../art/rueda.js';
 
 const CX = 44; // centro de la rueda dentro de cada pieza (ver art/rueda.js)
@@ -76,6 +77,7 @@ export default class PiezasScene extends Phaser.Scene {
     this.time.delayedCall(2900, () => {
       const flash = this.add.rectangle(0, 0, W, this.scale.height, hex(C.white)).setOrigin(0).setAlpha(0);
       this.tweens.add({ targets: flash, alpha: 0.9, duration: 150, yoyo: true, onComplete: () => flash.destroy() });
+      playSfx('completa', { baja: 3 });
       count.setText('¡Al fin!').setColor(C.gold);
       label?.setText('¡Completaste la rueda!');
       this.tweens.add({ targets: count, scale: 1.25, duration: 200, yoyo: true, repeat: 2 });
@@ -86,6 +88,7 @@ export default class PiezasScene extends Phaser.Scene {
   reveal(img) {
     img.setTintFill(hex(C.titleBand));
     this.time.delayedCall(500, () => {
+      playSfx('pieza', { baja: 1.1 });
       img.setTintFill(hex(C.white));
       this.time.delayedCall(120, () => {
         img.clearTint();

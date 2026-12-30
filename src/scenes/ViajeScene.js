@@ -7,6 +7,7 @@
 // Los textos vienen de src/data/transportes.json.
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
+import { playMusic, playSfx, stopMusic } from '../music/index.js';
 import { CURVAS } from '../art/viaje.js';
 import { PLACES } from '../places/index.js';
 import Dialog, { FONT } from '../systems/Dialog.js';
@@ -34,6 +35,7 @@ export default class ViajeScene extends Phaser.Scene {
 
   create() {
     clearPresses();
+    playMusic('viaje');
     this.speed = 0; // píxeles por cuadro (a 60 fps) que avanza el camino
     this.wheelAcc = 0;
     this.wheelFrame = 0;
@@ -157,6 +159,8 @@ export default class ViajeScene extends Phaser.Scene {
       return;
     }
     this.curveTween.pause();
+    playSfx('golpe');
+    stopMusic(300); // hasta la música se detiene
     this.jolt?.remove();
     this.sway = 0;
     this.cameras.main.shake(160, 0.008); // el jalón al descomponerse
@@ -173,6 +177,8 @@ export default class ViajeScene extends Phaser.Scene {
         // una pequeña pausa mientras la arreglan
         this.time.delayedCall(1400, () => {
           smoke.remove();
+          playSfx('bocina');
+          playMusic('viaje');
           this.say(this.t.reparada ?? ['¡Listo! A seguir.'], () => {
             this.curveTween.resume();
             this.startJolts();

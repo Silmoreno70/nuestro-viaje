@@ -3,6 +3,7 @@
 // Reutiliza las herramientas del viaje a Oaxaca (capas de paisaje, diálogos, fundidos).
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
+import { playMusic, playSfx } from '../music/index.js';
 import OaxacaScene from './OaxacaScene.js';
 
 const TRAIN_Y = 64; // las ruedas pisan los rieles (y 92)
@@ -15,6 +16,8 @@ export default class TrenScene extends OaxacaScene {
 
   // En vez del autobús de Oaxaca, el tren.
   busLeg() {
+    playMusic('viaje');
+    playSfx('silbato');
     this.sky([[C.sky, 0, 92], [C.waterLight, 0, 12]]);
     this.keep(this.add.image(130, 16, 'sol'));
     this.strip(8, 20, 'nubecitas', 0.05);

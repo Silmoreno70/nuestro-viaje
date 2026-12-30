@@ -1,5 +1,6 @@
 {
   "id": "puebla",
+  "musica": "paseo",
   "nombre": "Puebla",
   "_nota": "La zona de la Estrella de Puebla, simplificada: el parque con andadores, el carrusel a la izquierda y, al fondo, la base donde se coloca la rueda armada (objeto 'estrella'). Solo se llega en el tren (tren-puebla en src/data/transportes.json).",
   "mapa": [

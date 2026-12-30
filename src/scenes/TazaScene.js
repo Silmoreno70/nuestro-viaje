@@ -5,6 +5,7 @@
 // Los textos vienen del objeto "taza" en taller-ceramica.json.
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
+import { playSfx } from '../music/index.js';
 import { MUG_W, PATCHES, SIGN, makeMugTextures } from '../art/taza.js';
 import Dialog, { FONT } from '../systems/Dialog.js';
 import { consume, clearPresses } from '../systems/controls.js';
@@ -124,6 +125,7 @@ export default class TazaScene extends Phaser.Scene {
 
   paint(p) {
     if (p.img) return;
+    playSfx('pincel');
     p.img = this.add.image(p.x0 - MUG_W / 2, p.y0, p.id).setOrigin(0);
     this.mug.add(p.img);
     this.tweens.add({ targets: p.img, y: p.y0 - 1, duration: 70, yoyo: true });
@@ -240,6 +242,7 @@ export default class TazaScene extends Phaser.Scene {
       this.celebrate();
       return this.dialog.open(this.obj.si ?? ['¡Sí!'], () => this.finish());
     }
+    playSfx('mover');
     this.tweens.add({ targets: this.mug, x: this.mug.x + 2, duration: 50, yoyo: true, repeat: 5 });
     this.dialog.open(this.obj.no ?? ['¿Lo piensas otra vez?'], () => {
       box.setTexture('casilla');
@@ -248,6 +251,7 @@ export default class TazaScene extends Phaser.Scene {
   }
 
   celebrate() {
+    playSfx('pieza', { baja: 1.1 });
     this.tweens.add({ targets: this.mug, y: MUG_Y - 4, duration: 150, yoyo: true, repeat: 1 });
     this.time.addEvent({
       delay: 140,

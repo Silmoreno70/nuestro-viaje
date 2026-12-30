@@ -25,6 +25,7 @@ referencias/     fotos y vistas satelitales en las que se basa cada mapa
   data/piezas.json  las piezas de la rueda y en qué lugar va cada una
   art/           arte provisional dibujado con código + paleta de colores
   scenes/        pantalla de título, mundo, taza, rueda, viaje en van, columpio, viaje a Oaxaca (con la chancla, el atardecer y el regreso), motoneta, viaje en globo, su minijuego y el snorkel
+  music/         canciones, efectos de sonido, el sintetizador y el reproductor
   systems/       controles, diálogos y guardado
 ```
 
@@ -152,6 +153,36 @@ Un lugar puede tener `companeroDespues` (`tras`: id de un recuerdo o de la taza;
 
 `dialogo` es una lista: cada texto empieza un cuadro nuevo y, si no cabe, se parte solo.
 
+## La música y los sonidos
+
+Todo es original y se genera con código (`src/music/`); no hay archivos de audio.
+
+- `canciones/`: una por archivo, escritas como texto. `E5:1.5` es la nota Mi de la quinta octava durante tiempo y medio, `-` es silencio y `|` separa los compases. `patron` elige el acompañamiento. Un archivo nuevo se carga solo.
+- `sintetizador.js`: las convierte en sonido estilo consola de 8 bits.
+- `efectos.js`: los sonidos cortos (diálogos, conchas, choques, piezas, fuegos artificiales...).
+- `index.js`: `playMusic`, `stopMusic` y `playSfx`.
+
+| Canción | Dónde suena |
+| --- | --- |
+| `titulo` | pantalla de título |
+| `paseo` | Jardín Guerrero, taller y Puebla |
+| `museo` | Museo del Calendario y el atardecer en motoneta |
+| `viaje` | van, autobuses, avión, tren y el juego del globo |
+| `sierra` | la Sierra, el columpio y el globo amarrado |
+| `playa` | delfines, chancla, Nayarit y la lancha |
+| `motoneta` | el juego de la motoneta |
+| `snorkel` | bajo el agua |
+| `carrusel` | el carrusel (la del título, más rápida) |
+| `estrella` | el final (la del título, lenta y creciendo) |
+
+Un lugar pone su música con `"musica": "paseo"` en su `.json`; las escenas la piden al empezar.
+
+Un lugar también puede usar un archivo de audio tuyo: prepáralo con `node herramientas/archivo.mjs "C:/ruta/cancion.wav" museo.wav 0.8` (el número es la velocidad, sin cambiar el tono), que lo deja en `musica-local/`, y agrega `"musicaLocal": "museo.wav"` en su `.json`. Solo suena con `npm run dev`; no se guarda en git ni entra en `npm run build`, donde suena la canción de `musica`. Así no se reparte música ajena con el juego.
+
+`npm run musica` revisa que los compases midan lo que deben y hace un `.wav` de cada canción en `musica-wav/`, para escucharlas sin abrir el juego.
+
+El navegador no deja sonar nada hasta la primera pulsación; por eso el título empieza con "Presiona A". La nota musical de la carcasa (o la tecla M) silencia todo, y se acuerda para la próxima vez.
+
 ## Publicarlo
 
 ```powershell
@@ -198,5 +229,4 @@ Un transporte con `"regreso": true` (como `van-centro`, estacionada en la Sierra
 ## Pendiente
 
 - Arte definitivo: tileset y sprites de nosotros dos (hoy son provisionales, dibujados con código).
-- Música y efectos de sonido.
 - Los demás lugares del recorrido.

@@ -3,6 +3,7 @@
 // A = impulsarse, B = bajarse. Los textos vienen del objeto "columpio" del lugar.
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
+import { playSfx } from '../music/index.js';
 import { RAMA } from '../art/sierra.js';
 import Dialog, { FONT } from '../systems/Dialog.js';
 import { consume, clearPresses } from '../systems/controls.js';
@@ -83,6 +84,7 @@ export default class ColumpioScene extends Phaser.Scene {
   push() {
     this.amp = Math.min(MAX_AMP, this.amp + 7);
     this.pushes++;
+    playSfx('impulso');
     if (this.pushes === PUSHES_FOR_MEMORY && !this.toldMemory && this.obj.dialogo?.length) {
       this.toldMemory = true;
       this.time.delayedCall(1400, () => this.say(this.obj.dialogo));

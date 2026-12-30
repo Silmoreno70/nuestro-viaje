@@ -9,6 +9,7 @@ import TEXTOS from '../data/textos.json';
 import PIEZAS from '../data/piezas.json';
 import TRANSPORTES from '../data/transportes.json';
 import { buildEstrella } from './estrella.js';
+import { playMusic, playSfx, stopMusic } from '../music/index.js';
 
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -79,10 +80,22 @@ export default class WorldScene extends Phaser.Scene {
     this.setupCamera();
     if (place.niebla) this.addMist();
     this.dialog = new Dialog(this);
+    // La música del lugar; al volver de otra escena (un viaje, un juego) se vuelve a poner.
+    this.placeMusic();
+    const back = () => setTimeout(() => this.scene.isActive() && this.placeMusic(), 0);
+    this.events.on(Phaser.Scenes.Events.RESUME, back);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.RESUME, back));
     this.showBanner(place.nombre);
     this.showCounters();
     this.checkUnlocks();
     this.cameras.main.fadeIn(250, 0, 0, 0);
+  }
+
+  // state.lugar y no this.place: si al volver de un viaje se cambia de lugar, ya suena la del nuevo.
+  placeMusic() {
+    const { musica, musicaLocal } = PLACES[state.lugar];
+    if (musica) playMusic(musica, musicaLocal);
+    else stopMusic();
   }
 
   // ---------- Construcción ----------
@@ -198,6 +211,7 @@ export default class WorldScene extends Phaser.Scene {
     };
     const arrived = () => {
       state.vistos.push(`${t.id}:llego`);
+      playSfx('bocina');
       saveGame();
       this.parkVan(obj);
       this.time.delayedCall(400, () =>
@@ -414,6 +428,7 @@ export default class WorldScene extends Phaser.Scene {
       return this.say(TEXTOS.caminoCerrado);
     }
     this.busy = true;
+    playSfx('salir');
     Object.assign(state, {
       lugar: exit.a,
       x: exit.llegada.x,
@@ -572,6 +587,7 @@ export default class WorldScene extends Phaser.Scene {
       hold: 150,
       onYoyo: () => {
         small.destroy();
+        playSfx('completa', { baja: 3 });
         const { wheel } = obj.estrella;
         wheel.setVisible(true).setScale(0.45);
         this.tweens.add({ targets: wheel, scale: 1, duration: 1100, ease: 'Back.easeOut' });
@@ -666,7 +682,10 @@ export default class WorldScene extends Phaser.Scene {
       if (!state.vistos.includes(`${t.id}:aviso`)) {
         state.vistos.push(`${t.id}:aviso`);
         saveGame();
-        return this.time.delayedCall(400, () => this.say(t.aviso ?? ['Se oye un claxon allá afuera...']));
+        return this.time.delayedCall(400, () => {
+          playSfx('bocina');
+          this.say(t.aviso ?? ['Se oye un claxon allá afuera...']);
+        });
       }
     }
   }

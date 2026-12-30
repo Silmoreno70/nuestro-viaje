@@ -74,6 +74,39 @@ body {
   opacity: 0.85;
 }
 
+.franja {
+  position: relative;
+}
+
+.sonido {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: none;
+  background: none;
+  color: var(--texto);
+  opacity: 0.85;
+  cursor: pointer;
+}
+
+.sonido .raya {
+  display: none;
+}
+
+.sonido.apagado {
+  opacity: 0.6;
+}
+
+.sonido.apagado .raya {
+  display: inline;
+}
+
 /* ---------- Controles ---------- */
 
 .controles {
@@ -207,6 +240,12 @@ body {
 
   .controles {
     display: contents;
+  }
+
+  .franja {
+    position: absolute;
+    top: 26px;
+    right: 8px;
   }
 
   .cruceta {

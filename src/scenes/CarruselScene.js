@@ -2,6 +2,7 @@
 // data: { cfg: el objeto "carrusel" del lugar (dialogo), parent, onDone }
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
+import { playMusic } from '../music/index.js';
 import Dialog from '../systems/Dialog.js';
 import { consume, clearPresses } from '../systems/controls.js';
 
@@ -26,6 +27,7 @@ export default class CarruselScene extends Phaser.Scene {
 
   create() {
     clearPresses();
+    playMusic('carrusel');
     this.done = false;
     this.theta = 0;
     this.spin = 0;

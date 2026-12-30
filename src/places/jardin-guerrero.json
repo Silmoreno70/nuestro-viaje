@@ -1,5 +1,6 @@
 {
   "id": "jardin-guerrero",
+  "musica": "paseo",
   "nombre": "Jardín Guerrero",
   "_nota": "Basado en la vista satelital y las fotos de la carpeta referencias/. Simplificado a escala de juego: el pasillo central con la fuente, los laureles podados como muros, los pasillos bajo los árboles y la plaza roja de la estatua al sur. El Museo del Calendario queda al suroeste: cruzando la calle Vicente Guerrero, sobre la calle del sur del jardín. El Taller de cerámica queda al este, cruzando la calle: su puerta verde está en la fachada rosa del sur.",
   "mapa": [

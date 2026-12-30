@@ -8,6 +8,7 @@
 //   (ver "snorkel" en globo-nayarit, src/data/transportes.json)
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
+import { playMusic, playSfx } from '../music/index.js';
 import { SURFACE_Y, FLOOR_Y } from '../art/snorkel.js';
 import Dialog, { FONT } from '../systems/Dialog.js';
 import { consume, currentDirection, clearPresses } from '../systems/controls.js';
@@ -46,6 +47,7 @@ export default class SnorkelScene extends Phaser.Scene {
 
   create() {
     clearPresses();
+    playMusic('snorkel');
     this.mode = 'intro';
     this.vx = 0;
     this.vy = 0;
@@ -135,6 +137,7 @@ export default class SnorkelScene extends Phaser.Scene {
   // Busca en la arena: sale una nubecita de arena y aparece lo que había.
   search(spot) {
     spot.done = true;
+    playSfx('burbuja');
     this.mode = 'found';
     this.vx = 0;
     this.vy = 0;
@@ -160,6 +163,7 @@ export default class SnorkelScene extends Phaser.Scene {
 
   foundPiece(item) {
     this.found = true;
+    playSfx('ganar', { baja: 1 });
     this.tweens.add({ targets: item, y: FLOOR_Y - 24, scale: 1.4, duration: 800, ease: 'Sine.easeOut' });
     for (let k = 0; k < 10; k++) this.time.delayedCall(k * 60, () => this.bubble(item.x + Phaser.Math.Between(-8, 8), item.y));
     const pieza = this.cfg.pieza;

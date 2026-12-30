@@ -8,6 +8,7 @@
 //   parent: escena que se pausó para jugar ('World' u 'Oaxaca'); se reanuda al terminar.
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
+import { playMusic, playSfx } from '../music/index.js';
 import { ROAD, CAR_KEYS } from '../art/motoneta.js';
 import Dialog, { FONT } from '../systems/Dialog.js';
 import { consume, currentDirection, clearPresses } from '../systems/controls.js';
@@ -38,6 +39,7 @@ export default class MotonetaScene extends Phaser.Scene {
 
   create() {
     clearPresses();
+    playMusic('motoneta');
     this.mode = 'intro';
     this.goal = this.cfg.conchas ?? 10;
     this.speed = 0;
@@ -101,6 +103,7 @@ export default class MotonetaScene extends Phaser.Scene {
     ['3', '2', '1', '¡Ya!'].forEach((s, i) =>
       this.time.delayedCall(i * 700, () => {
         this.bigText(s);
+        playSfx(i === 3 ? 'ya' : 'cuenta');
         if (i === 3) this.mode = 'play';
       }),
     );
@@ -141,6 +144,7 @@ export default class MotonetaScene extends Phaser.Scene {
 
   crash() {
     this.lives--;
+    playSfx('golpe');
     this.safeUntil = this.time.now + 1500;
     this.cameras.main.shake(180, 0.008);
     this.tweens.add({ targets: this.rider, alpha: 0.25, duration: 120, yoyo: true, repeat: 5, onComplete: () => this.rider.setAlpha(1) });
@@ -150,6 +154,7 @@ export default class MotonetaScene extends Phaser.Scene {
 
   win() {
     this.mode = 'end';
+    playSfx('ganar', { baja: 1 });
     this.bigText(this.coins >= this.goal ? '¡Bien!' : '¡Meta!');
     this.tweens.add({ targets: this.rider, y: -30, duration: 1600, ease: 'Sine.easeIn', delay: 400 });
     const pieza = this.cfg.pieza;
@@ -167,6 +172,7 @@ export default class MotonetaScene extends Phaser.Scene {
 
   lose() {
     this.mode = 'end';
+    playSfx('perder', { baja: 1.3 });
     this.tweens.add({ targets: this, speed: 0, duration: 800 });
     this.time.delayedCall(1000, () =>
       this.say(
@@ -268,6 +274,7 @@ export default class MotonetaScene extends Phaser.Scene {
         if (i.active && overlap(me, { x: i.x, y: i.y, w: 10, h: 10 })) {
           i.destroy();
           this.coins++;
+          playSfx('concha');
           this.updateHud();
           if (this.coins >= this.goal && this.mode === 'play') this.win();
         }

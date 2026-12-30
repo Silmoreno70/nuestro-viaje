@@ -9,6 +9,7 @@
 // 5. De regreso al avión: los dos llegan en la motoneta y el avión despega ya de noche.
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
+import { playMusic, playSfx } from '../music/index.js';
 import { BUS_WHEELS } from '../art/oaxaca.js';
 import Dialog, { FONT } from '../systems/Dialog.js';
 import { consume, clearPresses } from '../systems/controls.js';
@@ -108,6 +109,7 @@ export default class OaxacaScene extends Phaser.Scene {
   // ---------- 1. El autobús ----------
 
   busLeg() {
+    playMusic('viaje');
     this.sky([[C.sky, 0, 70], [C.waterLight, 0, 10]]);
     this.strip(22, 34, 'fondo-montes', 0.12);
     this.city = this.strip(20, 50, 'fondo-ciudad', 0.45);
@@ -230,6 +232,7 @@ export default class OaxacaScene extends Phaser.Scene {
   // ---------- 3. Los delfines ----------
 
   dolphinLeg() {
+    playMusic('playa');
     this.plane = null;
     const SEA = 50;
     const SHORE = 112;
@@ -296,6 +299,7 @@ export default class OaxacaScene extends Phaser.Scene {
           this.tweens.add({ targets: sandal, x: sandal.x - 3, duration: 160, yoyo: true, repeat: 3 }); // la talla
           this.time.delayedCall(1100, () => {
             // ¡la ola!
+            playSfx('agua');
             waveEdge.setVisible(true);
             this.tweens.add({
               targets: wave,
@@ -359,6 +363,7 @@ export default class OaxacaScene extends Phaser.Scene {
   // ---------- 4. La costera al atardecer ----------
 
   sunsetLeg() {
+    playMusic('museo'); // la balada de la boda, también para el atardecer
     // todo va arriba del cuadro de diálogo (y 98) para que la motoneta siempre se vea
     const SEA = 44;
     const BEACH = 64;
@@ -477,6 +482,7 @@ export default class OaxacaScene extends Phaser.Scene {
   }
 
   splash(x, y) {
+    playSfx('agua');
     for (let k = 0; k < 5; k++) {
       const drop = this.keep(this.add.rectangle(x, y, 2, 2, hex(C.white)).setDepth(2));
       this.tweens.add({

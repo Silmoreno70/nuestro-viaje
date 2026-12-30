@@ -1,6 +1,7 @@
 // Cuadro de diálogo al estilo de los RPG portátiles: 3 renglones, texto letra por letra.
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
+import { playSfx } from '../music/index.js';
 
 export const FONT = '"Press Start 2P"';
 const MAX_CHARS = 17;
@@ -101,6 +102,7 @@ export default class Dialog {
       callback: () => {
         this.shown++;
         this.text.setText(full.slice(0, this.shown));
+        if (this.shown % 3 === 1 && full[this.shown - 1]?.trim()) playSfx('letra');
         if (this.shown >= full.length) this.finishTyping();
       },
     });
@@ -153,6 +155,7 @@ export default class Dialog {
     if (!this.choiceBox) return;
     const n = this.choices.length;
     this.choice = (this.choice + step + n) % n;
+    playSfx('mover');
     this.placeChoiceArrow();
   }
 
@@ -165,6 +168,7 @@ export default class Dialog {
   /** Botón A/B: termina de escribir, pasa de cuadro o cierra. */
   advance() {
     if (this.typing) return this.finishTyping();
+    playSfx('aceptar');
     if (this.page < this.pages.length - 1) {
       this.page++;
       return this.showPage();

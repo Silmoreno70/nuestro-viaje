@@ -9,6 +9,7 @@
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
 import { clearPresses } from '../systems/controls.js';
+import { playMusic } from '../music/index.js';
 import { state } from '../systems/state.js';
 import OaxacaScene from './OaxacaScene.js';
 
@@ -50,6 +51,7 @@ export default class GloboScene extends OaxacaScene {
   // ---------- 2. El globo amarrado ----------
 
   tetheredLeg() {
+    playMusic('sierra');
     this.sky([['#7fb3e3', 0, 40], ['#99c6ec', 40, 40], ['#b7d8f2', 80, 64]]);
     this.keep(this.add.image(130, 24, 'sol'));
     this.strip(10, 70, 'nubecitas', 1);
@@ -122,6 +124,7 @@ export default class GloboScene extends OaxacaScene {
   // ---------- 4. Nayarit ----------
 
   nayaritLeg() {
+    playMusic('playa');
     const SEA = 42; // arriba del cuadro de diálogo
     const SHORE = 74;
     this.sky([[C.sky, 0, SEA], [C.waterLight, SEA - 6, 6]]);
@@ -245,6 +248,7 @@ export default class GloboScene extends OaxacaScene {
       parent: 'Globo',
       onDone: () => {
         clearPresses();
+        playMusic('playa');
         this.time.delayedCall(400, next);
       },
     });

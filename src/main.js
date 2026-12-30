@@ -2,6 +2,7 @@ import '@fontsource/press-start-2p/latin-400.css';
 import './style.css';
 import Phaser from 'phaser';
 import { initControls } from './systems/controls.js';
+import { initMusic } from './music/index.js';
 import BootScene from './scenes/BootScene.js';
 import TitleScene from './scenes/TitleScene.js';
 import WorldScene from './scenes/WorldScene.js';
@@ -27,6 +28,7 @@ async function start() {
   }
 
   initControls(document.querySelector('.controles'));
+  initMusic(document.querySelector('.sonido'));
 
   const game = new Phaser.Game({
     type: Phaser.AUTO,
@@ -37,6 +39,7 @@ async function start() {
     roundPixels: true,
     backgroundColor: '#000000',
     input: { keyboard: false },
+    audio: { noAudio: true }, // la música va aparte (src/music)
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: [BootScene, TitleScene, WorldScene, TazaScene, PiezasScene, ViajeScene, ColumpioScene, OaxacaScene, MotonetaScene, GloboScene, GloboJuegoScene, SnorkelScene, TrenScene, CarruselScene, EstrellaScene],
   });
