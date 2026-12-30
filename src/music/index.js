@@ -1,6 +1,6 @@
 // Música y efectos del juego. Las canciones de canciones/ se cargan solas.
 //   playMusic('titulo')  la pone a repetirse (si ya está sonando, no la reinicia)
-//   playMusic('museo', 'museo.wav')  lo mismo, pero con un archivo de musica-local/ si existe
+//   playMusic('museo', 'museo-v2.wav')  lo mismo, pero con un archivo de musica-local/ si existe
 //   stopMusic(ms)        la apaga poco a poco
 //   playSfx('pieza')     un efecto (ver efectos.js); con { baja: segundos } la música se hace a un lado
 // Los navegadores no dejan sonar nada hasta que se toca la pantalla o una tecla: mientras tanto,

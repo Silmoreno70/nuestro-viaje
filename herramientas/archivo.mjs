@@ -1,6 +1,6 @@
 // Prepara un .wav tuyo para musica-local/: le quita el silencio de las orillas, lo pone al volumen de las
 // demás canciones y, si se quiere, cambia la velocidad sin cambiar el tono.
-//   node herramientas/archivo.mjs "C:/ruta/cancion.wav" museo.wav 0.8
+//   node herramientas/archivo.mjs "C:/ruta/cancion.wav" museo-v2.wav 0.8
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const [origen, nombre, vel = '1'] = process.argv.slice(2);

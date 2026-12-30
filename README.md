@@ -181,7 +181,7 @@ Todo es original y se genera con código (`src/music/`); no hay archivos de audi
 
 Un lugar pone su música con `"musica": "paseo"` en su `.json`; las escenas la piden al empezar.
 
-Un lugar también puede usar un archivo de audio tuyo: prepáralo con `node herramientas/archivo.mjs "C:/ruta/cancion.wav" museo.wav 0.8` (el número es la velocidad, sin cambiar el tono), que lo deja en `musica-local/`, y agrega `"musicaLocal": "museo.wav"` en su `.json`. Solo suena con `npm run dev`; no se guarda en git ni entra en `npm run build`, donde suena la canción de `musica`. Así no se reparte música ajena con el juego.
+Un lugar también puede usar un archivo de audio tuyo: prepáralo con `node herramientas/archivo.mjs "C:/ruta/cancion.wav" museo-v2.wav 0.8` (el número es la velocidad, sin cambiar el tono), que lo deja en `musica-local/`, y agrega `"musicaLocal": "museo-v2.wav"` en su `.json`. Solo suena con `npm run dev`; no se guarda en git ni entra en `npm run build`, donde suena la canción de `musica`. Así no se reparte música ajena con el juego.
 
 `npm run musica` revisa que los compases midan lo que deben y hace un `.wav` de cada canción en `musica-wav/`, para escucharlas sin abrir el juego.
 
