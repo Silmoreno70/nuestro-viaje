@@ -26,6 +26,8 @@ export default class GloboScene extends OaxacaScene {
 
   create() {
     this.rope = null;
+    this.balloon = null;
+    this.burning = false;
     super.create(); // empieza con el autobús (busLeg)
   }
 
@@ -217,6 +219,7 @@ export default class GloboScene extends OaxacaScene {
   // ---------- 6. La Isla del Coral a la vista ----------
 
   islandLeg() {
+    playMusic('playa');
     const SEA = 48;
     this.sky([[C.sky, 0, SEA], [C.waterLight, SEA - 5, 5]]);
     this.keep(this.add.image(130, 16, 'sol'));
@@ -242,7 +245,7 @@ export default class GloboScene extends OaxacaScene {
   // El snorkel, mientras falte su pieza (los asientos).
   snorkelThen(next) {
     const cfg = this.t.snorkel;
-    if (!cfg || (cfg.pieza && state.piezas?.includes(cfg.pieza))) return next();
+    if (!cfg || (!this.repetir && cfg.pieza && state.piezas?.includes(cfg.pieza))) return next();
     this.scene.launch('Snorkel', {
       cfg,
       parent: 'Globo',

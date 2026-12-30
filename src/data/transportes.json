@@ -17,8 +17,8 @@
       }
     },
     "aviso": [
-      "Se oye un claxon allá afuera...",
-      "¡Debe ser la van! Hay que ir a la calle del jardín."
+      "¿Oíste ese claxon allá afuera?",
+      "¡Debe ser la van! Vamos a la calle del jardín."
     ],
     "llegada": [
       "¡Pip, pip! Llegó la van.",
@@ -109,7 +109,7 @@
     ],
     "turbulencia": [
       "¡Turbulencia!",
-      "Todo se mueve... ¡agárrate fuerte!"
+      "Todo se mueve... ¡agárrate fuerte de mí!"
     ],
     "aterrizaje": [
       "Ya se ve el mar... ¡estamos llegando a Oaxaca!"
@@ -119,11 +119,11 @@
     ],
     "chancla": [
       "Un paseo por la playa...",
-      "Ella quería lavar su chancla, y yo me ofrecí a lavarla en el mar."
+      "Querías lavar tu chancla, y yo me ofrecí a lavarla en el mar."
     ],
     "chanclaMar": [
       "¡Una ola se la llevó!",
-      "Adiós, chancla..."
+      "Perdón... adiós a tu chancla."
     ],
     "motoneta": {
       "_nota": "El juego de la motoneta al llegar a Zicatela (se juega mientras falte la pieza). 'conchas' es cuántas hay que juntar; también se gana llegando a la meta.",
@@ -231,20 +231,20 @@
       ],
       "hallazgos": {
         "concha": [
-          "Una concha muy bonita...",
+          "Encontraste una concha muy bonita...",
           "pero no es la pieza."
         ],
         "cangrejo": [
-          "¡Un cangrejo!",
+          "¡Cuidado, un cangrejo!",
           "Se fue corriendo de lado."
         ],
         "chancla": [
           "¿Una chancla?...",
-          "¿Será la que se llevó el mar en Zicatela?"
+          "¿Será la tuya, la que se llevó el mar en Zicatela?"
         ],
         "estrella": [
-          "Una estrella de mar.",
-          "Aquí no está la pieza."
+          "¡Mira, una estrella de mar!",
+          "Pero aquí no está la pieza."
         ]
       },
       "gana": [

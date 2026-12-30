@@ -65,14 +65,14 @@
   },
   "descripciones": {
     "m": [
-      "Un maguey enorme. Mejor no acercarse a sus espinas."
+      "Un maguey enorme. No te acerques a sus espinas."
     ],
     "b": [
       "Matorrales espesos."
     ],
     "h": [
-      "Las ramas de este matorral están abiertas abajo...",
-      "¿Se podrá pasar?"
+      "Mira, las ramas de este matorral están abiertas abajo...",
+      "Yo creo que sí pasas por ahí."
     ],
     "r": [
       "Una piedra grande."
@@ -81,7 +81,7 @@
       "Un encino."
     ],
     "e": [
-      "Escalones de piedra. Todavía faltan muchos..."
+      "Escalones de piedra. Ánimo, todavía nos faltan muchos..."
     ],
     "n": [
       "Un mar de nubes. Estamos más arriba que ellas."
@@ -92,6 +92,11 @@
     ]
   },
   "objetos": [
+    {
+      "tipo": "taquilla",
+      "x": 10,
+      "y": 24
+    },
     {
       "tipo": "van",
       "transporte": "van-centro",
@@ -116,8 +121,8 @@
       "x": 13,
       "y": 15,
       "dialogo": [
-        "A media subida.",
-        "La subida está bastante pesadita...",
+        "Aquí íbamos a media subida.",
+        "La subida estaba bastante pesadita...",
         "pero platicamos que iba a valer la pena llegar arriba."
       ]
     },
@@ -127,7 +132,7 @@
       "x": 2,
       "y": 15,
       "dialogo": [
-        "Debajo de la piedra hay algo que brilla..."
+        "Mira, debajo de la piedra hay algo que brilla..."
       ],
       "_nota": "Se llega por los matorrales falsos de la fila 14."
     },
@@ -137,7 +142,7 @@
       "y": 10,
       "dialogo": [
         "Detrás de los matorrales hay un hueco escondido.",
-        "Parece que nadie más conoce este lugar."
+        "Parece que nadie más conoce este lugar, solo tú y yo."
       ]
     },
     {
@@ -146,12 +151,12 @@
       "x": 2,
       "y": 4,
       "antes": [
-        "¡Un columpio en la cima!",
-        "Desde aquí se ve todo el mar de nubes."
+        "¡Mira, un columpio en la cima!",
+        "Súbete: desde ahí se ve todo el mar de nubes."
       ],
       "dialogo": [
-        "Se siente un poco de vértigo por la altura...",
-        "pero es muy disfrutable.",
+        "¿Sientes un poco de vértigo por la altura?",
+        "Es normal... y aun así es muy disfrutable.",
         "Hace bastante frío... pero con el cafecito que traíamos, se está muy bien."
       ],
       "_nota": "Abre la escena del columpio (ver ColumpioScene). 'antes' se dice al sentarse; 'dialogo' después de impulsarse un poco."

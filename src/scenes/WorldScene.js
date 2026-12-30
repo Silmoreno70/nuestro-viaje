@@ -8,6 +8,7 @@ import { state, saveGame, normDir } from '../systems/state.js';
 import TEXTOS from '../data/textos.json';
 import PIEZAS from '../data/piezas.json';
 import TRANSPORTES from '../data/transportes.json';
+import BOLETOS from '../data/boletos.json';
 import { buildEstrella } from './estrella.js';
 import { playMusic, playSfx, stopMusic } from '../music/index.js';
 
@@ -36,6 +37,7 @@ const TIPOS = {
   motoneta: { w: 1, h: 1, solido: true, sprite: 'motoneta' }, // abre el juego de la motoneta (MotonetaScene)
   carrusel: { w: 3, h: 3, solido: true, sprite: 'carrusel-0' }, // abre CarruselScene
   estrella: { w: 6, h: 2, solido: true, sprite: null }, // la base de la Estrella de Puebla (ver placeEstrella)
+  taquilla: { w: 2, h: 1, solido: true, sprite: 'taquilla' }, // boletos a todos los lugares; aparece al terminar el juego
   pieza: { w: 1, h: 1, solido: false, sprite: null }, // pieza de la rueda escondida; se encuentra revisando esa casilla
   nota: { w: 1, h: 1, solido: true, sprite: null },
 };
@@ -88,6 +90,7 @@ export default class WorldScene extends Phaser.Scene {
     this.showBanner(place.nombre);
     this.showCounters();
     this.checkUnlocks();
+    this.announceBooth();
     this.cameras.main.fadeIn(250, 0, 0, 0);
   }
 
@@ -149,6 +152,7 @@ export default class WorldScene extends Phaser.Scene {
     }
     if (obj.tipo === 'pieza' && !state.piezas.includes(obj.pieza)) obj.glint = this.addGlint(obj.x, obj.y);
     if (obj.tipo === 'van') this.parkVan(obj);
+    if (obj.tipo === 'taquilla') this.setBooth(obj, state.vistos.includes('final') && state.vistos.includes('taquilla:aviso'));
     if (obj.tipo === 'carrusel') {
       let f = 0;
       this.time.addEvent({ delay: 380, loop: true, callback: () => obj.image.active && obj.image.setTexture(`carrusel-${(f ^= 1)}`) });
@@ -169,6 +173,37 @@ export default class WorldScene extends Phaser.Scene {
       .setDepth((obj.y + obj.h) * TILE)
       .setVisible(here);
     obj.solido = here;
+  }
+
+  setBooth(obj, open) {
+    obj.image.setVisible(open);
+    obj.solido = open;
+  }
+
+  // La primera vez después del final, la taquilla aparece y él cuenta para qué sirve.
+  announceBooth() {
+    const booth = this.objects.find((o) => o.tipo === 'taquilla');
+    if (!booth || !state.vistos.includes('final') || state.vistos.includes('taquilla:aviso')) return;
+    this.busy = true;
+    const cam = this.cameras.main;
+    this.time.delayedCall(700, () => {
+      cam.stopFollow();
+      cam.pan(booth.image.x, booth.image.y - 4, 900, 'Sine.easeInOut');
+      this.time.delayedCall(1000, () => {
+        state.vistos.push('taquilla:aviso');
+        saveGame();
+        this.setBooth(booth, true);
+        playSfx('pieza', { baja: 1.1 });
+        booth.image.setScale(1, 0);
+        this.tweens.add({ targets: booth.image, scaleY: 1, duration: 500, ease: 'Back.easeOut' });
+        this.time.delayedCall(800, () =>
+          this.say(BOLETOS.aparece, () => {
+            this.followPlayer(true);
+            this.busy = false;
+          }),
+        );
+      });
+    });
   }
 
   // La van llega manejando por la "ruta" del objeto (casillas por las que pasa) y se estaciona.
@@ -456,7 +491,7 @@ export default class WorldScene extends Phaser.Scene {
       return this.say(this.place.companero ?? TEXTOS.companero);
     }
 
-    const present = (o) => o.tipo !== 'van' || o.solido; // una van que todavía no llega no se ve ni se le habla
+    const present = (o) => !['van', 'taquilla'].includes(o.tipo) || o.solido; // lo que todavía no llega no se ve ni se le habla
     const obj = this.objectAt(fx, fy, present) ?? this.objectAt(p.tx, p.ty, (o) => o.tipo === 'recuerdo');
     if (obj) return this.readObject(obj);
 
@@ -471,6 +506,7 @@ export default class WorldScene extends Phaser.Scene {
     if (obj.tipo === 'estrella') return this.readEstrella(obj);
     if (obj.tipo === 'carrusel')
       return this.say(obj.subir ?? ['¿Nos subimos al carrusel?'], (picked) => picked === 0 && this.carousel(obj), { choices: ['Sí', 'No'] });
+    if (obj.tipo === 'taquilla') return this.buyTicket();
     if (obj.tipo === 'motoneta') return this.say(obj.subir ?? ['¿Nos subimos a la motoneta?'], (picked) => picked === 0 && this.ride(obj), { choices: ['Sí', 'No'] });
     if (obj.tipo === 'van') {
       const t = TRANSPORTES.find((x) => x.id === obj.transporte);
@@ -510,6 +546,22 @@ export default class WorldScene extends Phaser.Scene {
         if (!state.vistos.includes(obj.id)) state.vistos.push(obj.id);
         saveGame();
         clearPresses();
+      },
+    });
+    this.scene.pause();
+  }
+
+  // La taquilla: ir directo a un lugar, o repetir un viaje desde su mejor parte (ver boletos.json).
+  buyTicket() {
+    this.scene.launch('Boletos', {
+      aqui: state.lugar,
+      onDone: (boleto) => {
+        if (!boleto) return;
+        const go = (a) => this.warp({ a, llegada: PLACES[a].inicio });
+        if (boleto.lugar) return go(boleto.lugar);
+        const t = TRANSPORTES.find((x) => x.id === boleto.viaje);
+        this.scene.launch(t.escena, { t, desde: boleto.desde, repetir: true, onDone: () => go(boleto.regreso) });
+        this.scene.pause();
       },
     });
     this.scene.pause();
@@ -623,6 +675,7 @@ export default class WorldScene extends Phaser.Scene {
       onDone: () => {
         if (!state.vistos.includes('final')) state.vistos.push('final');
         saveGame();
+        this.announceBooth();
       },
     });
     this.scene.pause();
@@ -684,7 +737,7 @@ export default class WorldScene extends Phaser.Scene {
         saveGame();
         return this.time.delayedCall(400, () => {
           playSfx('bocina');
-          this.say(t.aviso ?? ['Se oye un claxon allá afuera...']);
+          this.say(t.aviso ?? ['¿Oíste ese claxon allá afuera?']);
         });
       }
     }

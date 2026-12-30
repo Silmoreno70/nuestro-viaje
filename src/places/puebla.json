@@ -50,6 +50,11 @@
   ],
   "objetos": [
     {
+      "tipo": "taquilla",
+      "x": 14,
+      "y": 12
+    },
+    {
       "tipo": "estrella",
       "id": "estrella",
       "x": 7,
@@ -70,15 +75,17 @@
         "¿Nos subimos a la Estrella?"
       ],
       "final": {
-        "_nota": "La escena final (EstrellaScene). 'mensaje': un cuadro por frase. 'continuara': lo último que se ve.",
+        "_nota": "La escena final (EstrellaScene). 'mensaje': un cuadro por frase, de hasta 3 renglones; si no cabe, sigue en el siguiente. 'continuara': lo último que se ve.",
         "subir": [
           "Nos subimos a la Estrella...",
           "Desde arriba se ve toda la ciudad."
         ],
         "mensaje": [
           "Te amo, gracias por pasar un año más conmigo.",
-          "Espero seguir teniendo viajes y momentos inolvidables contigo.",
-          "Hagamos que esta aventura siga teniendo más lugares y más recuerdos.",
+          "Espero seguir teniendo viajes...",
+          "y momentos inolvidables contigo.",
+          "Hagamos que esta aventura siga...",
+          "teniendo más lugares y más recuerdos.",
           "Te amo.",
           "Sigamos viajando y conociendo el mundo."
         ],
@@ -96,7 +103,7 @@
       ],
       "dialogo": [
         "¡Vueltas y vueltas en los caballitos!",
-        "También nos subimos aquí."
+        "¿Te acuerdas? También nos subimos aquí."
       ]
     }
   ]

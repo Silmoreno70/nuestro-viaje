@@ -14,11 +14,13 @@ import PIEZAS from '../data/piezas.json';
 
 const W = 160;
 const H = 144;
-const LENGTH = 4200; // distancia hasta Nayarit
+const LENGTH = 3200; // distancia hasta Nayarit
 const LIVES = 3;
 const X = 44; // el globo no se mueve a los lados
-const TOP_Y = 30;
-const GROUND_Y = 104; // la canastilla no baja de aquí (los campos)
+const TOP_Y = 26; // hasta dónde puede subir y bajar el globo (su centro)
+const BOTTOM_Y = 96;
+const BALLOON = { w: 10, h: 14 }; // lo que cuenta como golpe: un poco menos que el dibujo, para perdonar los roces
+const BIRD = { w: 8, h: 4 };
 
 const hex = (c) => Phaser.Display.Color.HexStringToColor(c).color;
 const overlap = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2;
@@ -104,13 +106,13 @@ export default class GloboJuegoScene extends Phaser.Scene {
     );
   }
 
-  // Un ave (o una parvada pequeña, más adelante) entra por la derecha.
+  // Un ave (o una pareja, más adelante) entra por la derecha.
   spawnBirds(t) {
-    const n = t > 0.45 && Math.random() < 0.5 ? Phaser.Math.Between(2, 3) : 1;
-    const y0 = Phaser.Math.Between(TOP_Y - 4, GROUND_Y - 22);
+    const n = t > 0.45 && Math.random() < 0.35 ? 2 : 1;
+    const y0 = Phaser.Math.Between(TOP_Y - 4, BOTTOM_Y - 4);
     for (let i = 0; i < n; i++) {
-      const img = this.add.image(W + 10 + i * 14, Phaser.Math.Clamp(y0 + i * 12 * (y0 > 60 ? -1 : 1), 20, GROUND_Y - 10), 'ave-0').setDepth(4);
-      this.birds.push({ img, base: img.y, rel: 0.5 + Math.random() * 0.6 + t * 0.4, wave: Math.random() < 0.5 ? Phaser.Math.Between(3, 8) : 0, ph: Math.random() * 6 });
+      const img = this.add.image(W + 10 + i * 14, Phaser.Math.Clamp(y0 + i * 12 * (y0 > 60 ? -1 : 1), 20, BOTTOM_Y), 'ave-0').setDepth(4);
+      this.birds.push({ img, base: img.y, rel: 0.25 + Math.random() * 0.35 + t * 0.2, wave: Math.random() < 0.5 ? Phaser.Math.Between(3, 8) : 0, ph: Math.random() * 6 });
     }
   }
 
@@ -185,7 +187,7 @@ export default class GloboJuegoScene extends Phaser.Scene {
 
     const t = Math.min(1, this.dist / LENGTH);
     if (this.mode === 'play') {
-      this.speed = 1.5 + 1.1 * t;
+      this.speed = 1.2 + 0.5 * t;
       this.dist += this.speed * k;
 
       // el quemador: mantener A (o ↑) sube; un toque da un empujoncito
@@ -199,7 +201,7 @@ export default class GloboJuegoScene extends Phaser.Scene {
 
       if (this.dist >= this.nextBird && this.dist < LENGTH - 260) {
         this.spawnBirds(t);
-        this.nextBird += Phaser.Math.Between(90, 150) * (1 - 0.45 * t);
+        this.nextBird += Phaser.Math.Between(125, 185) * (1 - 0.25 * t);
       }
       if (!this.coast.visible && this.dist > LENGTH - 400) this.coast.setVisible(true);
     } else {
@@ -208,8 +210,8 @@ export default class GloboJuegoScene extends Phaser.Scene {
     }
 
     // el globo
-    this.balloon.y = Phaser.Math.Clamp(this.balloon.y + this.vy * k, TOP_Y, GROUND_Y - 12);
-    if (this.balloon.y <= TOP_Y || this.balloon.y >= GROUND_Y - 12) this.vy = 0;
+    this.balloon.y = Phaser.Math.Clamp(this.balloon.y + this.vy * k, TOP_Y, BOTTOM_Y);
+    if (this.balloon.y <= TOP_Y || this.balloon.y >= BOTTOM_Y) this.vy = 0;
     this.balloon.setAngle(Math.sin(time / 500) * 3);
     this.fire.setPosition(this.balloon.x, this.balloon.y + 5);
 
@@ -228,10 +230,10 @@ export default class GloboJuegoScene extends Phaser.Scene {
     }
 
     if (this.mode === 'play') {
-      const me = { x: this.balloon.x, y: this.balloon.y - 4, w: 16, h: 20 };
+      const me = { x: this.balloon.x, y: this.balloon.y - 3, ...BALLOON };
       if (this.time.now > this.safeUntil)
         for (const b of this.birds)
-          if (overlap(me, { x: b.img.x, y: b.img.y + 1, w: 9, h: 5 })) {
+          if (overlap(me, { x: b.img.x, y: b.img.y + 1, ...BIRD })) {
             this.crash();
             break;
           }

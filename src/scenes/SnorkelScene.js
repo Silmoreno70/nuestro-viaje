@@ -174,7 +174,7 @@ export default class SnorkelScene extends Phaser.Scene {
     }
     const info = PIEZAS.find((p) => p.id === pieza);
     this.time.delayedCall(900, () =>
-      this.say([`¡Encontraste ${info?.nombre ?? 'una pieza de la rueda'}!`, ...(this.cfg.gana ?? [])], () => this.finish()),
+      this.say([`¡Encontraste ${info?.nombre ?? 'una pieza de la rueda'}!`, ...((nueva && this.cfg.gana) || [])], () => this.finish()),
     );
   }
 
@@ -211,7 +211,7 @@ export default class SnorkelScene extends Phaser.Scene {
     } else this.hint.setText('');
 
     // sin aire, sube sola a respirar
-    const outOfAir = this.breath <= 0;
+    const outOfAir = swimming && this.breath <= 0;
     const ax = dir === 'left' ? -0.12 : dir === 'right' ? 0.12 : 0;
     // flota hacia arriba poco a poco (mientras se lee un diálogo se queda quieta)
     const ay = outOfAir || dir === 'up' ? -0.12 : dir === 'down' ? 0.1 : swimming ? -0.03 : 0;
@@ -222,9 +222,9 @@ export default class SnorkelScene extends Phaser.Scene {
     if (Math.abs(this.vx) > 0.05) this.her.setFlipX(this.vx < 0);
     this.her.setAngle(Phaser.Math.Clamp(this.vy * 25, -25, 25) * (this.her.flipX ? -1 : 1));
 
-    // aire
+    // aire: solo se gasta nadando; mientras se lee un texto o se busca en la arena se queda igual
     const under = this.her.y > TOP + 6;
-    this.breath = Phaser.Math.Clamp(this.breath + (under ? -0.16 : 1.6) * k, 0, BREATH);
+    if (swimming || !under) this.breath = Phaser.Math.Clamp(this.breath + (under ? -0.16 : 1.6) * k, 0, BREATH);
     this.breathBar.width = (this.breath / BREATH) * 48;
     this.breathBar.fillColor = this.breath < 25 ? hex(C.red) : hex(C.white);
 

@@ -64,7 +64,7 @@ function balloon(scene, key, w, h, people) {
     g.set(Math.round(cx + mw - 1 + t * 1.5), y, C.woodDark);
   }
   // los dos asomados
-  const bw = Math.round(R * 0.9);
+  const bw = Math.round(R * (people ? 0.9 : 0.6));
   if (people) {
     const ella = PERSONAJES.ella;
     const el = PERSONAJES.el;
@@ -212,7 +212,7 @@ function island(scene) {
 export function makeBalloonTextures(scene) {
   aqueduct(scene);
   balloon(scene, 'globo', 36, 54, true);
-  balloon(scene, 'globo-chico', 22, 32, false);
+  balloon(scene, 'globo-chico', 18, 24, false);
   flame(scene);
   birds(scene);
   fields(scene);

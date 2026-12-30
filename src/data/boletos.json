@@ -1,0 +1,19 @@
+{
+  "_nota": "La taquilla que aparece en todos los lugares al terminar el juego (objeto 'taquilla' de cada lugar, BoletosScene). Cada boleto lleva a un lugar del mapa ('lugar': id de src/places) o repite un viaje ('viaje': id de transportes.json) empezando en 'desde' (la parte de OaxacaScene o GloboScene); al terminar el viaje se regresa a 'regreso'. 'nombre': hasta 16 letras.",
+  "titulo": "¿A dónde vamos?",
+  "aparece": [
+    "¡Mira, abrieron una taquilla!",
+    "Con un boleto podemos volver a donde quieras.",
+    "Hay una en cada lugar."
+  ],
+  "boletos": [
+    { "nombre": "Jardín Guerrero", "lugar": "jardin-guerrero" },
+    { "nombre": "Museo Calendario", "lugar": "museo-calendario" },
+    { "nombre": "Taller cerámica", "lugar": "taller-ceramica" },
+    { "nombre": "Sierra Querétaro", "lugar": "sierra-queretaro" },
+    { "nombre": "Zicatela", "viaje": "avion-oaxaca", "desde": "dolphinLeg", "regreso": "jardin-guerrero" },
+    { "nombre": "Vuelo en globo", "viaje": "globo-nayarit", "desde": "tetheredLeg", "regreso": "jardin-guerrero" },
+    { "nombre": "Isla del Coral", "viaje": "globo-nayarit", "desde": "islandLeg", "regreso": "jardin-guerrero" },
+    { "nombre": "Puebla", "lugar": "puebla" }
+  ]
+}

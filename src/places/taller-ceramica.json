@@ -79,6 +79,11 @@
   },
   "objetos": [
     {
+      "tipo": "taquilla",
+      "x": 7,
+      "y": 5
+    },
+    {
       "id": "taza",
       "tipo": "taza",
       "x": 2,
@@ -96,7 +101,7 @@
       "pistaRespuesta": "Pinta tu respuesta",
       "pregunta": "¿Puedo ser tu novio?",
       "si": [
-        "¡Sí!",
+        "¡Dijiste que sí!",
         "Ya llevaba tiempo pensando en pedirte que fueras mi novia... pero no sabía cómo.",
         "Un día encontré lo de las tazas y se me ocurrió algo más divertido:",
         "que tú terminaras el dibujo... y que al completarlo decidieras si podía ser tu novio.",
@@ -107,7 +112,7 @@
       ],
       "no": [
         "La taza tiembla un poquito...",
-        "¿Lo piensas otra vez?"
+        "¿Y si lo piensas otra vez?"
       ],
       "despues": [
         "La taza que pintaste cuando dijiste que sí.",
@@ -121,7 +126,7 @@
       "x": 10,
       "y": 1,
       "dialogo": [
-        "Entre las piezas recién horneadas hay una que no es de cerámica..."
+        "Fíjate: entre las piezas recién horneadas hay una que no es de cerámica..."
       ]
     }
   ],

@@ -13,6 +13,7 @@ const ROPE = 56; // largo de las cuerdas
 const PERIOD = 2400; // ms de una ida y vuelta
 const MAX_AMP = 32; // grados
 const PUSHES_FOR_MEMORY = 3;
+const CREAK_AMP = 9; // grados: si se mece menos que esto, las cuerdas ya no rechinan
 
 const hex = (c) => Phaser.Display.Color.HexStringToColor(c).color;
 
@@ -33,6 +34,7 @@ export default class ColumpioScene extends Phaser.Scene {
     this.amp = 4;
     this.phase = 0;
     this.pushes = 0;
+    this.lastPush = -Infinity;
     this.toldMemory = false;
 
     // Cielo de la mañana, en franjas.
@@ -84,7 +86,8 @@ export default class ColumpioScene extends Phaser.Scene {
   push() {
     this.amp = Math.min(MAX_AMP, this.amp + 7);
     this.pushes++;
-    playSfx('impulso');
+    this.lastPush = this.time.now;
+    playSfx('rechinido');
     if (this.pushes === PUSHES_FOR_MEMORY && !this.toldMemory && this.obj.dialogo?.length) {
       this.toldMemory = true;
       this.time.delayedCall(1400, () => this.say(this.obj.dialogo));
@@ -109,7 +112,11 @@ export default class ColumpioScene extends Phaser.Scene {
 
   update(_time, delta) {
     // El columpio sigue meciéndose aunque haya un diálogo; poco a poco pierde impulso.
+    const half = Math.floor(this.phase / Math.PI);
     this.phase += (delta / PERIOD) * Math.PI * 2;
+    // en cada ida y cada vuelta rechina, más bajito que al impulsarse
+    if (Math.floor(this.phase / Math.PI) !== half && this.amp > CREAK_AMP && !this.closing && this.time.now - this.lastPush > 700)
+      playSfx(half % 2 ? 'rechinaIda' : 'rechinaVuelta');
     this.amp = Math.max(3, this.amp * (1 - delta * 0.00012));
     this.swingArm.setAngle(this.amp * Math.sin(this.phase));
     this.clouds.tilePositionX += delta * 0.004;

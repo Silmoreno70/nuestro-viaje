@@ -1,12 +1,12 @@
 // El final: de noche, arriba de la Estrella de Puebla. La rueda gira, hay fuegos artificiales
-// de fondo, sale el mensaje (uno por cuadro) y al final "Continuará...".
+// de fondo, sale el mensaje (cada frase en su cuadro; si no cabe, sigue en el siguiente) y al final "Continuará...".
 // data: { cfg: "final" del objeto estrella en src/places/puebla.json, parent, onDone }
 //   cfg: { subir: [...], mensaje: [...], continuara: 'Continuará...' }
 import Phaser from 'phaser';
 import { C } from '../art/palette.js';
 import { playMusic, playSfx } from '../music/index.js';
 import { buildEstrella } from './estrella.js';
-import Dialog, { FONT, parpadear } from '../systems/Dialog.js';
+import Dialog, { FONT, paginate, parpadear } from '../systems/Dialog.js';
 import { consume, clearPresses } from '../systems/controls.js';
 
 const W = 160;
@@ -35,6 +35,7 @@ export default class EstrellaScene extends Phaser.Scene {
     this.spin = 0;
     this.panel = null; // si se suben otra vez, el recuadro del mensaje se hace de nuevo
     this.endReady = false;
+    this.pages = paginate(this.cfg.mensaje ?? ['Te amo.']); // hasta 3 renglones por cuadro
 
     // cielo de noche con estrellas y luna
     [['#141433', 0, 50], ['#1d1f4a', 50, 40], ['#2a2a5c', 90, 54]].forEach(([c, y, h]) => this.add.rectangle(0, y, W, h, hex(c)).setOrigin(0));
@@ -67,6 +68,7 @@ export default class EstrellaScene extends Phaser.Scene {
     const x = Phaser.Math.Between(12, W - 12);
     const y = Phaser.Math.Between(10, 56);
     const color = hex(Phaser.Utils.Array.GetRandom(COLORS));
+    if (Math.random() < 0.4) playSfx('silbido');
     const rocket = this.add.rectangle(x, H - 30, 1, 3, color).setDepth(1);
     this.tweens.add({
       targets: rocket,
@@ -75,7 +77,7 @@ export default class EstrellaScene extends Phaser.Scene {
       ease: 'Sine.easeOut',
       onComplete: () => {
         rocket.destroy();
-        playSfx('cohete');
+        playSfx(Math.random() < 0.5 ? 'cohete' : 'coheteLejos');
         const n = 20;
         const size = Phaser.Math.Between(18, 28);
         const inner = hex(Phaser.Utils.Array.GetRandom(COLORS));
@@ -100,10 +102,9 @@ export default class EstrellaScene extends Phaser.Scene {
     });
   }
 
-  // El mensaje: un cuadro por frase, en un recuadro oscuro abajo (se ven la rueda y los fuegos).
+  // El mensaje, cuadro por cuadro, en un recuadro oscuro abajo (se ven la rueda y los fuegos).
   showMessage(i) {
-    const lines = this.cfg.mensaje ?? ['Te amo.'];
-    if (i >= lines.length) return this.showEnd();
+    if (i >= this.pages.length) return this.showEnd();
     this.mode = 'message';
     this.msgIndex = i;
     if (!this.panel) {
@@ -111,13 +112,13 @@ export default class EstrellaScene extends Phaser.Scene {
       this.panel.fillStyle(hex(C.outline), 0.8).fillRect(4, 96, W - 8, 44);
       this.panel.lineStyle(1, hex(C.gold)).strokeRect(4.5, 96.5, W - 9, 43);
       this.msg = this.add
-        .text(W / 2, 118, '', { fontFamily: FONT, fontSize: '8px', color: C.white, align: 'center', lineSpacing: 4, wordWrap: { width: W - 16 } })
+        .text(W / 2, 118, '', { fontFamily: FONT, fontSize: '8px', color: C.white, align: 'center', lineSpacing: 4 })
         .setOrigin(0.5)
         .setDepth(51);
       this.msgArrow = this.add.triangle(W - 11, 134, 0, 0, 6, 0, 3, 3, hex(C.gold)).setDepth(51);
       parpadear(this, this.msgArrow);
     }
-    this.msg.setText(lines[i]).setAlpha(0);
+    this.msg.setText(this.pages[i]).setAlpha(0);
     this.msgArrow.setVisible(false);
     this.msgReady = false;
     this.tweens.add({ targets: this.msg, alpha: 1, duration: 700 });

@@ -63,6 +63,11 @@
   },
   "objetos": [
     {
+      "tipo": "taquilla",
+      "x": 8,
+      "y": 24
+    },
+    {
       "tipo": "fuente",
       "x": 14,
       "y": 10,
@@ -133,7 +138,7 @@
       "x": 20,
       "y": 19,
       "dialogo": [
-        "Entre las plantitas de la jardinera hay algo escondido..."
+        "Mira bien: entre las plantitas de la jardinera hay algo escondido..."
       ]
     },
     {

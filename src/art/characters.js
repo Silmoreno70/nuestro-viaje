@@ -13,7 +13,7 @@ export const PERSONAJES = {
   },
   el: {
     cabello: '#2b1f1a',
-    piel: '#dba57e',
+    piel: '#e7b48c',
     ropa: '#4a7bd0',
     pantalon: '#3b3f5c',
     zapatos: '#2a2a33',

@@ -88,6 +88,11 @@
   },
   "objetos": [
     {
+      "tipo": "taquilla",
+      "x": 4,
+      "y": 27
+    },
+    {
       "tipo": "portada",
       "x": 9,
       "y": 11,
@@ -166,7 +171,7 @@
       "x": 21,
       "y": 29,
       "dialogo": [
-        "En esta vitrina, entre los calendarios antiguos, hay algo que no es del museo..."
+        "Mira esta vitrina: entre los calendarios antiguos hay algo que no es del museo..."
       ]
     }
   ],

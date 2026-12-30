@@ -23,8 +23,9 @@ src/
 referencias/     fotos y vistas satelitales en las que se basa cada mapa
   data/textos.json  textos generales (lo que dice él, caminos cerrados)
   data/piezas.json  las piezas de la rueda y en qué lugar va cada una
+  data/boletos.json los destinos de la taquilla que aparece al terminar
   art/           arte provisional dibujado con código + paleta de colores
-  scenes/        pantalla de título, mundo, taza, rueda, viaje en van, columpio, viaje a Oaxaca (con la chancla, el atardecer y el regreso), motoneta, viaje en globo, su minijuego y el snorkel
+  scenes/        pantalla de título, mundo, taza, rueda, viaje en van, columpio, viaje a Oaxaca (con la chancla, el atardecer y el regreso), motoneta, viaje en globo, su minijuego, el snorkel, el final y la taquilla
   music/         canciones, efectos de sonido, el sintetizador y el reproductor
   systems/       controles, diálogos y guardado
 ```
@@ -147,11 +148,14 @@ Con `"niebla": true` pasa neblina despacio sobre el mapa.
 | `columpio` | El árbol torcido de la cima con el columpio (3 casillas de base). Abre la escena: dice `antes`, ella se columpia sobre el mar de nubes (A impulsa, B baja) y después de impulsarse 3 veces dice `dialogo`. |
 | `motoneta` | Abre el juego de la motoneta (pregunta `subir` con Sí/No). Lleva los mismos campos que `motoneta` en `transportes.json`. Para cuando exista Zicatela. |
 | `pena` | La peña naranja saliendo de las nubes (3×2, solo de adorno). |
+| `taquilla` | La taquilla de boletos (2×1 casillas; se le habla de frente). Aparece en todos los lugares después del final, para ir directo a cualquiera o repetir un viaje. Los destinos están en `data/boletos.json`. |
 | `nota` | Invisible; sirve para poner texto en cualquier casilla. |
 
 Un lugar puede tener `companeroDespues` (`tras`: id de un recuerdo o de la taza; `dialogo`): lo que dice él una vez que eso ya pasó.
 
 `dialogo` es una lista: cada texto empieza un cuadro nuevo y, si no cabe, se parte solo.
+
+Ella es la protagonista, pero todos los textos los dice él y le habla de tú ("Querías lavar tu chancla...").
 
 ## La música y los sonidos
 
@@ -212,15 +216,16 @@ Al llegar a Zicatela, después de los delfines, se juega **el juego de la motone
 
 Después (se gane, se pierda o ya se tenga la pieza) viene **el paseo en la motoneta por la costera al atardecer**, de lado: el sol se mete en el mar, palmeras a contraluz y gaviotas (`atardecer`). Luego **el regreso al avión**: llegan en la motoneta a la pista, se suben (`vuelta`) y el avión despega ya de noche; `fin` se dice volando, y el viaje termina de vuelta en el jardín (el `destino` de este transporte solo lleva `nombre`, para el letrero de llegada). El arte está en `src/art/atardecer.js`.
 
-**El viaje en globo** (`globo-nayarit`, `"escena": "Globo"`) pide las cinco piezas de los cuartos y la base. Al juntarlas llega otro autobús al jardín y el de Oaxaca se va (el objeto van acepta `"seVaCon": "<id de transporte>"`: deja de verse cuando ese transporte llega). El viaje: autobús al acueducto (`autobus`), el globo amarrado que sube y baja (`globo`, `amarrado`) hasta que se suelta la cuerda, el minijuego de volar hasta Nayarit esquivando aves (`juego`: `intro`, `gana`, `pierde` y, si se quiere, `pieza`; se sube manteniendo A o ↑), el globo baja en la playa de Nayarit (`nayarit`), la lancha con ballenas (`lancha`, `ballenas`), la llegada a la Isla del Coral (`isla`) y **el snorkel** (`snorkel`), mientras falten los asientos: bajo el agua, con peces y corales, se nada con las flechas (↓ para sumergirse; hay que salir a respirar) y en los brillos de la arena se busca con A. Los textos de lo que hay en cada brillo están en `snorkel.hallazgos`; los asientos están en el último. Al final, `fin`. Escenas: `GloboScene` (reutiliza `OaxacaScene`), `GloboJuegoScene` y `SnorkelScene`; arte en `src/art/globo.js` y `src/art/snorkel.js`.
+**El viaje en globo** (`globo-nayarit`, `"escena": "Globo"`) pide las cinco piezas de los cuartos y la base. Al juntarlas llega otro autobús al jardín y el de Oaxaca se va (el objeto van acepta `"seVaCon": "<id de transporte>"`: deja de verse cuando ese transporte llega). El viaje: autobús al acueducto (`autobus`), el globo amarrado que sube y baja (`globo`, `amarrado`) hasta que se suelta la cuerda, el minijuego de volar hasta Nayarit esquivando aves (`juego`: `intro`, `gana`, `pierde` y, si se quiere, `pieza`; se sube manteniendo A o ↑), el globo baja en la playa de Nayarit (`nayarit`), la lancha con ballenas (`lancha`, `ballenas`), la llegada a la Isla del Coral (`isla`) y **el snorkel** (`snorkel`), mientras falten los asientos: bajo el agua, con peces y corales, se nada con las flechas (↓ para sumergirse; hay que salir a respirar; mientras se lee un texto no se gasta el aire) y en los brillos de la arena se busca con A. Los textos de lo que hay en cada brillo están en `snorkel.hallazgos`; los asientos están en el último. Al final, `fin`. Escenas: `GloboScene` (reutiliza `OaxacaScene`), `GloboJuegoScene` y `SnorkelScene`; arte en `src/art/globo.js` y `src/art/snorkel.js`.
 
 **El final** (`tren-puebla`, `"escena": "Tren"`, `"auto": true`). Al encontrar la sexta pieza, la pantalla de la rueda festeja: da una vuelta, salen destellos y dice "¡Al fin! ¡Completaste la rueda!". Al cerrarla sale `aviso` y el tren arranca solo, porque un transporte con `auto` no necesita van. El viaje: `tren` y `volcanes` (el Popocatépetl y el Iztaccíhuatl), y al llegar a Puebla, `llegada`. Ahí está el mapa `puebla` (`src/places/puebla.json`) con:
 - **El carrusel** (objeto `carrusel`: `subir`, `dialogo`), que abre `CarruselScene`.
 - **La base de la Estrella** (objeto `estrella`):
   - Sin las seis piezas dice `falta`.
   - Con ellas pregunta `colocar`: la ruedita armada sube, brilla y crece hasta ser la Estrella de Puebla (`puesta`).
-  - Luego pregunta `subir` y abre el final (`EstrellaScene`): de noche, la rueda girando con su cabina roja subiendo y fuegos artificiales. Sale el mensaje (`final.mensaje`, un cuadro por frase) y termina con `final.continuara`.
+  - Luego pregunta `subir` y abre el final (`EstrellaScene`): de noche, la rueda girando con su cabina roja subiendo y fuegos artificiales. Sale el mensaje (`final.mensaje`, un cuadro por frase, de hasta 3 renglones de 17 letras; si no cabe, sigue en el siguiente) y termina con `final.continuara`.
   - Después se puede seguir paseando por Puebla y volver a subirse.
+- **La taquilla** aparece al terminar el mensaje, y desde entonces hay una en cada lugar. Con un boleto se va directo a otro lugar, o se repite Zicatela, el vuelo en globo o la Isla del Coral (con sus juegos); al terminar esos viajes se regresa al Jardín Guerrero. Los destinos y el aviso están en `src/data/boletos.json`; la lista es `BoletosScene` y el dibujo, `src/art/taquilla.js`.
 
 Arte en `src/art/puebla.js`; la Estrella armada (patas, aro y cabinas) está en `src/scenes/estrella.js`.
 

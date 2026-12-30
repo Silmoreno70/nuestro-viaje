@@ -33,6 +33,8 @@ export default class OaxacaScene extends Phaser.Scene {
 
   init(data) {
     this.t = data.t;
+    this.desde = data.desde; // con boleto de la taquilla se empieza en esta parte...
+    this.repetir = Boolean(data.repetir); // ...y los juegos salen aunque ya se tenga su pieza
     this.onDone = data.onDone;
   }
 
@@ -49,8 +51,11 @@ export default class OaxacaScene extends Phaser.Scene {
     this.bike = null;
     this.bikeSpin = false;
     this.bikeAcc = 0;
+    this.drift = false;
+    this.sea = null;
+    this.foam = null;
     this.dialog = new Dialog(this);
-    this.busLeg();
+    (this[this.desde] ?? this.busLeg).call(this);
   }
 
   // ---------- Utilidades ----------
@@ -291,7 +296,7 @@ export default class OaxacaScene extends Phaser.Scene {
     this.walk(ella, 'side', { x: 82 }, 2200);
     this.walk(el, 'side', { x: 62 }, 2200);
     this.time.delayedCall(2500, () =>
-      this.say(this.t.chancla ?? ['Ella quería lavar su chancla...', 'Yo me ofrecí a lavarla en el mar.'], () => {
+      this.say(this.t.chancla ?? ['Querías lavar tu chancla...', 'y yo me ofrecí a lavarla en el mar.'], () => {
         ella.setFrame('side0').setFlipX(true); // lo mira
         this.walk(el, 'up', { y: SHORE + 12 }, 900);
         this.time.delayedCall(1000, () => {
@@ -319,7 +324,7 @@ export default class OaxacaScene extends Phaser.Scene {
               waveEdge.setVisible(false);
               el.setFrame('down0');
               this.tweens.add({ targets: el, y: el.y - 4, duration: 120, yoyo: true, repeat: 1 }); // brinca del susto
-              this.say(this.t.chanclaMar ?? ['¡Una ola se la llevó!', 'Adiós, chancla...'], () =>
+              this.say(this.t.chanclaMar ?? ['¡Una ola se la llevó!', 'Perdón... adiós a tu chancla.'], () =>
                 this.time.delayedCall(600, () => this.scooterThen(() => this.nextLeg(this.sunsetLeg))),
               );
             });
@@ -348,7 +353,7 @@ export default class OaxacaScene extends Phaser.Scene {
   // Ya en Zicatela: el juego de la motoneta, mientras falte su pieza de la rueda.
   scooterThen(next) {
     const cfg = this.t.motoneta;
-    if (!cfg || (cfg.pieza && state.piezas?.includes(cfg.pieza))) return next();
+    if (!cfg || (!this.repetir && cfg.pieza && state.piezas?.includes(cfg.pieza))) return next();
     this.scene.launch('Motoneta', {
       cfg,
       parent: 'Oaxaca',
