@@ -3,5 +3,5 @@ dist/
 .DS_Store
 .claude/settings.local.json
 dist-artefacto/
-musica-wav/
+# musica-wav/
 musica-local/
